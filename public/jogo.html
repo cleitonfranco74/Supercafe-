@@ -1010,7 +1010,7 @@ function grao(d){const s=S;for(const q of s.gr)if(!q[2]&&Math.abs(q[0]-s.x)<44&&
  for(const q of s.vid)if(!q[2]&&Math.abs(q[0]-s.x)<56&&Math.abs(q[1]-(s.y-50))<76){q[2]=1;ganhaVida()}}
 function ganhaVida(){S.vidas++;fx('magic');msg('MAIS UMA VIDA!',1.8)}
 function acabou(){cala();mode='fim';if(S.dif==2)apaga();S.shots=[];hush();IN.l=IN.r=IN.j=0;fx('tense');$('go').textContent=S.dif==2?'Voltar ao início':'Continuar';$('go').hidden=false}
-function recomeca(){const s=S;if(s.dif==2){titulo();return}s.vidas=3;s.conts++;{const v=salvo();if(v&&s.dif)guarda(v.fase,v.parte)}s.hp=s.max;const p=s.ph;s.ck=!s.dif?s.ck:p==7?TR0+130:p==5?MX+130:p==6?TX+130:p==11?CF0+130:p==12?CP0+130:p==1.8?CX+90:chefe(p)?s.ck:s.area>=0?Math.min(s.area,4)*AW+120:s.area==-1?RX+120:-4190;if(!chefe(p)){s.x=s.ck;s.y=GY-120;s.vx=s.vy=0}s.inv=2;mode='play';if(p==3&&s.doc.gig){doutorF1();return}msg(s.dif?'DE VOLTA AO COMEÇO DA FASE!':'DE VOLTA À BANDEIRA!',2.4)}
+function recomeca(){const s=S;if(s.dif==2){titulo();return}s.vidas=3;s.conts++;{const v=salvo();if(v&&s.dif)guarda(v.fase,v.parte)}s.hp=s.max;const p=s.ph;s.ck=!s.dif?s.ck:p==7?TR0+130:p==5?MX+130:p==6?TX+130:p==11?CF0+130:p==12?CP0+130:p==1.8?CX+90:chefe(p)?s.ck:s.area>=0?Math.min(s.area,4)*AW+120:s.area==-1?RX+120:-4190;if(!chefe(p)){s.x=s.ck;s.y=GY-120;s.vx=s.vy=0;if(s.dif)CK.forEach((x,i)=>{if(x>s.ck)s.flag[i]=0})}s.inv=2;mode='play';if(p==3&&s.doc.gig){doutorF1();return}msg(s.dif?'DE VOLTA AO COMEÇO DA FASE!':'DE VOLTA À BANDEIRA!',2.4)}
 function titulo(){fresh();mode='title';ini=0;$('go').hidden=true;$('go').textContent='Continuar'}
 // ---------- jato de vapor: aprendido no treino ----------
 function jato(){const s=S;if(!s.vapor||s.jc>0||mode!='play')return;s.jt=.22;s.jc=1.1;s.vy=0;fx('jato')}
