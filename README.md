@@ -4,6 +4,7 @@ O gibi **Super Café Universe, Parte 1** em movimento, feito a partir das págin
 
 - `public/index.html`: desenho animado com vozes e gibi para folhear
 - `public/original/`: páginas originais do gibi, digitalizadas
+- `public/quadros/`: recortes das páginas originais, usados nos quadros da casa no jogo
 - `public/jogo.html`: jogo de plataforma, com 4 mundos, 2 chefões e cenas animadas
 - `public/vozes.js` e `public/vozes-jogo.js`: as falas gravadas
 
