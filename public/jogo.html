@@ -169,7 +169,7 @@ const CORES=['#e2352f','#ffd21f','#74c04c','#4d86dc'],NOTA=[523,659,784,988];
 const Y='#ffd21f',BALLS=['#ffd21f','#f0922e','#e2557c','#9a4fd0','#4d86dc','#45c0b0','#74c04c','#c9ccd4'];
 const AREA=[
 {n:'TEMPLO',sky:['#bfe6f7','#fff'],fl:'#a9d98c',foe:'cha',pit:[[700,900],[1450,1900],[2300,2510]],pl:[[380,380,170],[1090,380,150],[1280,260,130]],cr:[],mv:[[1610,430,130,90]],sp:[[990,60],[2060,60]],tr:[],en:[560,1200,2180,2750],ck:1960,b:[[1345,175,Y]]},
-{n:'IMPERÁTROPOLIS',sky:['#ffe58a','#fff'],fl:'#d8a878',foe:'wdick',pit:[[560,780],[1350,1800],[2150,2380]],pl:[[330,380,160],[860,380,160],[1090,260,150]],cr:[[1430,430,110],[1620,400,110]],mv:[],sp:[[1000,60],[1960,60]],tr:[2560],en:[460,1180,2060,2800],ck:1860,b:[[1165,175,BALLS[6]]],bb:BALLS[7]},
+{n:'IMPERÁTROPOLIS',sky:['#59584a','#cfa566'],fl:'#8d7f70',foe:'wdick',pit:[[560,780],[1350,1800],[2150,2380]],pl:[[330,380,160],[860,380,160],[1090,260,150]],cr:[[1430,430,110],[1620,400,110]],mv:[],sp:[[1000,60],[1960,60]],tr:[2560],en:[460,1180,2060,2800],ck:1860,b:[[1165,175,BALLS[6]]],bb:BALLS[7]},
 {n:'PIRATOLÂNDIA',sky:['#8fcdf5','#dff3ff'],fl:'#f2dc9a',foe:'cruddy',pit:[[480,690],[1200,1720],[2130,2590]],pl:[[760,380,150],[990,260,140]],cr:[[2210,425,105],[2400,395,105]],mv:[[1400,425,120,105]],sp:[[910,60],[1860,60]],tr:[2010],en:[400,1090,1950,2760],ck:1770,b:[[1060,175,BALLS[2]]],bb:BALLS[1]},
 {n:'ESTAÇÃO ESPACIAL',sky:['#241257','#6a49b8'],fl:'#a9b4c0',foe:'blue',pit:[[460,680],[1000,1560],[1880,2420]],pl:[[740,380,140],[1240,280,130]],cr:[[1070,410,105],[1420,395,100]],mv:[[2090,425,120,110]],sp:[[890,56],[1760,60],[2530,60]],tr:[2680],en:[380,1680,2800],ck:1620,b:[[1305,190,BALLS[4]]],bb:BALLS[3]}];
 // ---------- casa, rua e objetos para os portais ----------
@@ -294,6 +294,24 @@ const MUSICAS = {
       A: ['G|Em|C|D|G|Em|C D|G', 'D5 2 G5 2 B5 3 A5 1|G5 4 E5 2 - 2|C5 2 E5 2 G5 3 E5 1|A5 4 F#5 2 - 2|D5 2 G5 2 B5 3 A5 1|G5 2 E5 2 B5 2 G5 2|E5 2 G5 2 F#5 2 A5 2|G5 4 - 4'],
       B: ['C|G|Am|D|C|G|A7|D', 'E5 3 F#5 1 G5 2 E5 2|D5 4 B4 2 - 2|C5 2 E5 2 A5 2 G5 2|F#5 4 - 4|G5 3 F#5 1 E5 2 G5 2|B5 4 D5 2 - 2|C#5 2 E5 2 A5 2 G5 2|F#5 4 - 4'] },
     forma: 'AABA' },
+  perigo: {
+    nome: 'Perigo!', bpm: 130, colcheias: 8, estilo: 'chefe', solo: ['marimba', 'piano', 'marimba', 'piano'],
+    partes: {
+      A: ['Am|F|Dm|E7|Am|F|Bdim|E7', 'A4 2 C5 1 E5 2 D#5 1 E5 2|F5 3 E5 1 C5 4|D5 2 F5 1 A5 2 G#5 1 A5 2|G#5 4 E5 2 - 2|A5 2 E5 1 C5 2 E5 1 A5 2|C6 3 B5 1 A5 4|B5 2 F5 2 D5 2 F5 2|E5 2 G#5 2 B5 2 - 2'],
+      B: ['Dm|Am|Bdim|E7|F|Am|Bb|E7', 'D5 1 E5 1 F5 2 A5 2 F5 2|E5 4 C5 2 A4 2|B4 1 D5 1 F5 2 G#5 2 F5 2|E5 4 - 4|F5 1 G5 1 A5 2 C6 2 A5 2|E5 4 A5 2 E5 2|D5 2 F5 2 Bb5 3 A5 1|G#5 4 B5 2 - 2'] },
+    forma: 'AABA' },
+  duelo: {
+    nome: 'O duelo', bpm: 138, colcheias: 8, estilo: 'chefe', solo: ['piano', 'marimba', 'piano', 'marimba'],
+    partes: {
+      A: ['Cm|Cm|Ab|G7|Cm|Fm|Db|G7', 'C5 1 C5 1 Eb5 2 D5 2 C5 2|G5 3 F#5 1 G5 4|Ab5 3 G5 1 Eb5 2 C5 2|B4 4 D5 2 - 2|C5 1 C5 1 Eb5 2 G5 2 Eb5 2|F5 3 Eb5 1 C5 2 Ab4 2|Db5 2 F5 2 Ab5 3 F5 1|G5 4 B4 2 - 2'],
+      B: ['Fm|Cm|Ddim|G7|Ab|Cm|Db|G7', 'Ab5 3 G5 1 F5 2 C5 2|G5 4 Eb5 2 - 2|D5 2 F5 2 Ab5 2 F5 2|G5 1 Ab5 1 G5 2 F5 2 D5 2|Eb5 2 Ab5 2 C6 3 Ab5 1|G5 4 Eb5 2 C5 2|Db5 2 F5 2 Ab5 2 Db6 2|B5 4 G5 2 - 2'] },
+    forma: 'AABA' },
+  ruinas: {
+    nome: 'Cidade em ruínas', bpm: 104, colcheias: 8, estilo: 'tenso', solo: ['piano', 'piano', 'marimba', 'piano'],
+    partes: {
+      A: ['Dm|Dm|Bb|A7|Dm|Gm|Bb|A7', 'D5 3 F5 1 E5 2 D5 2|A4 4 - 4|D5 3 F5 1 E5 2 D5 2|C#5 4 - 4|D5 2 F5 2 A5 3 G#5 1|G5 4 Bb4 2 D5 2|F5 3 E5 1 D5 2 Bb4 2|A4 4 C#5 2 - 2'],
+      B: ['Gm|Dm|Edim|A7|Gm|Dm|Bb|A7', 'Bb5 3 A5 1 G5 2 D5 2|F5 4 D5 2 - 2|E5 2 G5 2 Bb5 3 A5 1|G5 2 E5 2 C#5 4|Bb5 2 A5 2 G5 2 Bb5 2|A5 4 F5 2 D5 2|D5 2 F5 2 E5 2 F5 2|E5 4 C#5 2 - 2'] },
+    forma: 'AABA' },
   cafezinho: {
     nome: 'Cafezinho da tarde', bpm: 92, colcheias: 8, estilo: 'bossa', solo: ['piano', 'marimba', 'piano', 'marimba'],
     partes: {
@@ -305,7 +323,7 @@ const MUSICAS = {
 const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const midi = n => { const m = /^([A-G])([#b]?)(\d)$/.exec(n); return 12 * (+m[3] + 1) + SEMI[m[1]] + (m[2] == '#' ? 1 : m[2] == 'b' ? -1 : 0) };
 const hz = m => 440 * 2 ** ((m - 69) / 12);
-const TIPO = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], m6: [0, 3, 7, 9] };
+const TIPO = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], m6: [0, 3, 7, 9], dim: [0, 3, 6] };
 const acorde = c => { const m = /^([A-G][#b]?)(.*)$/.exec(c), r = midi(m[1] + '3') % 12; return { baixo: r + (r > 7 ? 36 : 48), notas: TIPO[m[2]].map(i => { let n = 55 + ((r + i - 55) % 12 + 12) % 12; return n }).sort((a, b) => a - b) } };
 
 function onda(a, o, t, f, d, v, tipo = 'sine', ataque = .006) {
@@ -353,6 +371,14 @@ function compasso(a, o, id, i, t, v = {}) {
     for (const [k, v, sobe] of [[0, .09], [2, .1], [3, .06, 1], [5, .06, 1], [6, .1], [7, .05, 1]]) { const N = [...ac(k).notas, ac(k).notas[0] + 12]; (sobe ? N.reverse() : N).forEach((n, j) => INSTR.uke(a, o, em(k) + j * .013, n + 5 - 5, v)) } for (const k of [2, 6]) INSTR.escova(a, o, em(k), .025) }
   if (M.estilo == 'pulo') { for (const [k, q, v] of [[0, 0, .95], [3, 7, .55], [4, 7, .85], [7, 0, .5]]) { let n = ac(k).baixo + q; if (n > 50) n -= 12; INSTR.baixo(a, o, em(k), n, .42, v) }
     for (const k of [2, 5, 6]) ac(k).notas.forEach((n, j) => INSTR.uke(a, o, em(k) + j * .005, n, k == 5 ? .05 : .085)); for (const k of [2, 6]) INSTR.escova(a, o, em(k), .022); for (const [k, f] of i % 2 ? [[3, 620], [6, 520], [7, 620]] : [[3, 620], [6, 520]]) onda(a, o, em(k), f, .09, .035) }
+  if (M.estilo == 'chefe') { const tum = (t, v) => { const q = onda(a, o, t, 120, .3, v); q.frequency.setValueAtTime(120, t); q.frequency.exponentialRampToValueAtTime(48, t + .11) };
+    for (let k = 0; k < 8; k++) INSTR.baixo(a, o, em(k), ac(k).baixo + (k == 7 ? 1 : k % 4 == 3 ? 12 : 0), .22, k % 2 ? .5 : .85);
+    for (const [k, v] of i % 4 == 3 ? [[0, .3], [3, .22], [5, .22], [6, .26], [7, .3]] : [[0, .3], [3, .2], [4, .26]]) tum(em(k), v);
+    for (const k of [2, 6]) INSTR.escova(a, o, em(k), .055); for (const k of [0, 1, 3, 4, 5, 7]) INSTR.escova(a, o, em(k), .012);
+    ac(0).notas.forEach((n, j) => { onda(a, o, t, hz(n), 8 * s * 1.3, .022, 'triangle', .2); for (const k of [0, 3, 6]) INSTR.uke(a, o, em(k) + j * .004, n, k ? .06 : .09) }) }
+  if (M.estilo == 'tenso') { for (let k = 0; k < 8; k++) INSTR.baixo(a, o, em(k), ac(k).baixo + (k == 7 && i % 2 ? 1 : 0), .3, k % 3 ? .42 : .78);
+    ac(0).notas.forEach(n => onda(a, o, t, hz(n), 8 * s * 1.5, .028, 'triangle', .35)); for (const k of [0, 1]) onda(a, o, em(k), k ? 52 : 58, .28, k ? .12 : .2);
+    if (i % 2) for (const [f, v] of [[1310, .014], [1873, .009], [2741, .005]]) onda(a, o, em(4), f, .7, v); for (const k of [2, 6]) INSTR.escova(a, o, em(k), .018) }
   if (M.estilo == 'bossa') { for (const [k, q, v] of [[0, 0, .9], [3, 7, .5], [4, 7, .8], [7, 0, .5]]) { let n = ac(k).baixo + q; if (n > 50) n -= 12; INSTR.baixo(a, o, em(k), n, k == 0 || k == 4 ? .9 : .4, v) }
     for (const k of i % 2 ? [1, 4, 6] : [0, 3, 6]) ac(k).notas.forEach((n, j) => INSTR.uke(a, o, em(k) + j * .006, n, .085)); for (let k = 0; k < 8; k++) INSTR.escova(a, o, em(k), k % 2 ? .011 : .02) }
 }
@@ -365,18 +391,19 @@ return{MUSICAS,monta,compasso,sala}})();
 // cenário: [música, andamento, tom menor, instrumento da melodia, volume]
 const TRI={
 abertura:['pulinho',116],casa:['caixinha',92],rua:['passeio',108],templo:['pulinho',112],treino:['cafezinho',96],
-cidade:['passeio',114],robo:['pulinho',134,1,'marimba',.75],cafeteria:['cafezinho',104],
-piratas:['caixinha',92,1],cruddy:['passeio',124,1,'marimba',.75],campo:['passeio',100],cha:['passeio',134,1,'marimba',.75],
-estacao:['caixinha',108],blue:['caixinha',138,1,'marimba',.75],wdick:['pulinho',126,1,'marimba',.75],
-castelo:['pulinho',104,1,'piano',.6],masmorra:['caixinha',76,1],dr:['pulinho',146,1,'marimba',.8],
+cidade:['ruinas',104],robo:['perigo',130,0,'marimba',.62],cafeteria:['cafezinho',104],
+piratas:['caixinha',92,1],cruddy:['perigo',118,0,'piano',.7],campo:['passeio',100],cha:['duelo',128,0,0,.66],
+estacao:['caixinha',108],blue:['perigo',138,0,'caixinha',.62],wdick:['perigo',124,0,'piano',.7],
+castelo:['pulinho',104,1,'piano',.6],masmorra:['caixinha',76,1],dr:['duelo',142,0,'marimba',.68],
 calma:['caixinha',76,0,'piano'],final:['passeio',96],vitoria:['pulinho',126]};
 let bus=null,busN='',salaM=null;
 const trilha=()=>{if(mode=='title')return esp?'':'abertura';if(mode=='win')return'vitoria';if(mode=='fim')return'calma';if(mode=='cut'&&(cut.i>=8&&cut.i<B1||cut.i==B4||['t1','t3','p4','p9','p12'].includes(CENA[cut.i].id)))return'calma';const p=S.ph,x=S.x;if(p>=1&&p<1.8)return'robo';if(p==1.8)return'castelo';if(p==2)return'cha';if(p==2.5)return'calma';if(p==5)return'masmorra';if(p>7&&p<11)return['wdick','cruddy','blue'][p-8];if(p==11)return'cafeteria';if(p==12)return'campo';if(p==7)return'treino';if(p==6)return'final';if(p>=3)return'dr';return x<RX?'casa':x<0?'rua':['templo','cidade','piratas','estacao','estacao'][Math.min(4,Math.floor(x/AW))]};
 // pausar cala a música na hora; ao voltar, ela segue do mesmo compasso
 function cala(){if(!bus)return;const b=bus;b.gain.cancelScheduledValues(ac.currentTime);b.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>b.disconnect(),700);bus=null}
+const ultimo=()=>{const s=S,b=s.ph==1?s.boss:s.ph==2?s.cha:s.ph==3?s.doc:s.ph>7&&s.ph<11?s.mb:null;return b&&b.hp==1};
 function music(){if(!ac||ac.state!='running')return;const n=vol?trilha():'';if(n!=busN){cala();busN=n;nk=0}if(!n)return;
  if(!bus){salaM??=MUS.sala(ac,ac.destination);bus=ac.createGain();bus.gain.value=0;bus.connect(salaM);nt=ac.currentTime+.08}
- const[id,bpm,me,solo,v=.5]=TRI[n];bus.gain.setTargetAtTime(v*(src?.45:mode=='cut'?.7:1),ac.currentTime,.07);if(nt<ac.currentTime)nt=ac.currentTime+.05;
+ const[id,b0,me,solo,v=.5]=TRI[n],bpm=ultimo()?b0*1.14:b0;bus.gain.setTargetAtTime(v*(src?.45:mode=='cut'?.7:1),ac.currentTime,.07);if(nt<ac.currentTime)nt=ac.currentTime+.05;
  while(nt<ac.currentTime+.25){MUS.compasso(ac,bus,id,nk++,nt,{bpm,menor:me,solo});nt+=MUS.MUSICAS[id].colcheias*30/bpm}}
 // golpe no chefe: ele ergue o escudo de espinhos e arremessa o Super Café para longe; pisar no escudo machuca
 const golpe=(b,x,A,Z,t)=>{const s=S,k=x<A+260?1:x>Z-260?-1:Math.sign(s.x-x)||1;b.esc=t*[.45,1,1.2][s.dif];s.vx=k*640;s.vy=-720;s.tr=1;s.emp=.45;s.inv=Math.max(s.inv,.55);if(!s.avisou){s.avisou=1;msg('ESCUDO! ESPERE OS ESPINHOS SUMIREM!',3)}};
@@ -745,17 +772,35 @@ function lugar(u,i,s){const x=u.x,n=s.u[i]||0,b=()=>{};({
  gente(){pessoa(x,GY,.62,ROUPA[u.o],{look:s.x<x?-9:9,rot:.02})},
  caixa(){box(x-34,GY-62,68,62,{fill:'#d9a566'});if(n){pen([[x-34,GY-62],[x-56,GY-84]],{w:7});pen([[x+34,GY-62],[x+56,GY-84]],{w:7});box(x-30,GY-60,60,16,{fill:'#5a3a20',w:3})}else{tn(5,[x-34,GY-42],[x+34,GY-42]);txt('?',x,GY-18,36)}}
  }[u.k]||b)()}
-function back1(i,cam){const a=AREA[cl(i,0,3)];if(i<0){sky('#bfe6f7');cloud(200-cam*.02%200,90);cloud(700,130,.8)}else sky(...a.sky);
+// ---------- Imperátropolis: cidade em ruínas, fábricas e gases ----------
+const GAS=['#9fae3c','#8a7a9c','#7d7a70'];
+const chamine=(x,y,h,k)=>{pen([[x-17,y],[x-12,y-h],[x+12,y-h],[x+17,y]],{close:1,sharp:1,fill:'#6d5a55',w:4});box(x-14,y-h+14,28,14,{fill:'#a8483c',w:3});for(let q=0;q<4;q++){const e=(T*.16+q/4+k*.13)%1;g.globalAlpha=.8*Math.sin(Math.PI*Math.min(1,e+.12));oval(x+e*95+sw(1.2,7,q+k),y-h-12-e*105,13+e*32,11+e*22,{fill:GAS[k%3],flat:1,w:3,line:'#4b483a'})}g.globalAlpha=1};
+const fabrica=(x,k)=>{chamine(x+38,GY-120,120+k%2*36,k);chamine(x+100,GY-120,86+k%3*22,k+1);pen([[x,GY+10],[x,GY-130],[x+60,GY-168],[x+60,GY-130],[x+120,GY-168],[x+120,GY-130],[x+180,GY-168],[x+180,GY+10]],{close:1,sharp:1,fill:'#75695f',w:4});for(const q of[18,72,126])box(x+q,GY-104,34,24,{fill:Math.floor(T*2+q+k)%7?'#e9a43a':'#5a4a3a',w:3})};
+const predioR=(x,k)=>{const h=190+k*61%130,c=['#9a8577','#857f8c','#8a8a72'][k%3],t=GY-h;pen([[x,GY+20],[x,t+16],[x+24,t-8],[x+42,t+34],[x+70,t+22],[x+88,t+66],[x+116,t+48],[x+134,t+92],[x+160,t+84],[x+160,GY+20]],{close:1,sharp:1,fill:c,w:4});
+ for(let r=0;r<h/70-1;r++)for(const q of[24,92]){const y=t+(q>50?104:52)+r*66;if(y>GY-50)continue;box(x+q,y,40,36,{fill:'#3b3438',w:3});if((r+k+q)%3==0)pen([[x+q+4,y+34],[x+q+12,y+14],[x+q+20,y+34]],{close:1,sharp:1,fill:'#c9d6cf',w:2});else if((r+k)%2)tn(6,[x+q-5,y+8],[x+q+45,y+28])}
+ tn(4,[x+66,t+40],[x+56,t+78],[x+74,t+104],[x+62,t+140])};
+function ruinasC(cam){oval(700,118,46,46,{fill:'#f0c873',flat:1,line:'#b98f4a',w:4});
+ for(let k=0;k<5;k++){const x=((k*260+T*7-cam*.06)%1300+1300)%1300-170;g.globalAlpha=.62;put(x,64+k*47%110,1.35+k%2*.4,0,()=>pen([[-90,18],[-92,-8],[-46,-20],[-24,-40],[22,-36],[44,-16],[92,-10],[88,20]],{close:1,fill:k%2?'#6f6a4c':'#625b5c',flat:1,line:'#48443a',w:3}))}g.globalAlpha=1;
+ for(let k=0;k<4;k++)fabrica(((k*350-cam*.2)%1400+1400)%1400-230,k);
+ for(let k=0;k<5;k++)predioR(((k*322-cam*.35)%1610+1610)%1610-250,k);
+ g.globalAlpha=.2;for(let i=0;i<5;i++)oval(((i*250+T*14-cam*.5)%1250+1250)%1250-140,GY-26-i%2*20,190,34,{fill:'#c3cf5a',flat:1,line:0});g.globalAlpha=1}
+// entulho e barris tóxicos espalhados pela rua, longe dos buracos
+const ENT=[];for(let i=0,x=AW+260;x<AW*2-420;i++,x+=370+i*83%190)if([-95,0,95].every(q=>!PIT.some(p=>x+q>p[0]&&x+q<p[1]))&&!SP.some(p=>x>p[0]-90&&x<p[0]+p[1]+90))ENT.push([x,i%3]);
+function entulhoD(vis,s){if(s.ph)return;for(const[x,k]of ENT){if(!vis(x))continue;
+ if(k==1){for(const q of[-30,26]){box(x+q-22,GY-62,44,62,{fill:q<0?'#7f8f35':'#6d6a62',w:4});tn(4,[x+q-22,GY-44],[x+q+22,GY-44]);tn(4,[x+q-22,GY-18],[x+q+22,GY-18])}pen([[x-42,GY-24],[x-30,GY-42],[x-18,GY-24]],{close:1,sharp:1,fill:Y,w:3});const e=(T*.35+x)%1;g.globalAlpha=.7*(1-e);oval(x-30+sw(2,5,x),GY-72-e*60,8+e*14,7+e*11,{fill:'#c3cf5a',flat:1,w:2});g.globalAlpha=1}
+ else if(k==2){tn(11,[x,GY],[x+10,GY-120],[x+34,GY-176]);box(x+16,GY-186,50,18,{fill:'#4a4448',w:4});if(Math.floor(T*5+x)%9<2)oval(x+42,GY-158,13,9,{fill:Y,w:3})}
+ else{pen([[x-88,GY+2],[x-66,GY-30],[x-34,GY-24],[x-14,GY-54],[x+22,GY-34],[x+44,GY-42],[x+84,GY+2]],{close:1,sharp:1,fill:'#7a6e66',w:4});box(x-40,GY-20,30,16,{fill:'#a8604a',w:3});box(x+10,GY-24,28,16,{fill:'#a8604a',w:3});tn(4,[x+30,GY-36],[x+44,GY-78]);tn(4,[x+38,GY-36],[x+60,GY-68])}}}
+function back1(i,cam){const a=AREA[cl(i,0,3)];if(i<0){sky('#bfe6f7');cloud(200-cam*.02%200,90);cloud(700,130,.8)}else sky(...a.sky);if(i==1)return ruinasC(cam);
  for(let k=0;k<7;k++){const x=((k*230-cam*.35)%1610+1610)%1610-250;if(i==0)tree(x+60,GY+4,1.1+k%3*.2);
- else if(i==1||i<0){const h=200+k*61%130;box(x,GY-h,160,h+20,{fill:['#f5b8a0','#d6c2f0','#bfe0b0'][k%3],w:4});for(let r=0;r<h/70-1;r++)for(const q of[26,92])box(x+q,GY-h+24+r*66,40,36,{fill:'#fff',w:3})}
+ else if(i<0){const h=200+k*61%130;box(x,GY-h,160,h+20,{fill:['#f5b8a0','#d6c2f0','#bfe0b0'][k%3],w:4});for(let r=0;r<h/70-1;r++)for(const q of[26,92])box(x+q,GY-h+24+r*66,40,36,{fill:'#fff',w:3})}
  else if(i==2){if(k%2)put(x+60,GY-46,.8,sw(1.5,.05,k),()=>{pen([[-120,-40],[120,-40],[80,20],[-80,20]],{close:1,sharp:1,fill:'#a8754c'});tn(8,[0,-40],[0,-220]);pen([[8,-215],[90,-130],[8,-70]],{close:1,sharp:1,fill:'#5b5666'});oval(36,-134,13,12,{fill:'#fff',flat:1,w:3})});else cloud(x+40,120+k*14)}
  else{for(const q of[0,1,2])oval(x+q*70,60+(k*97+q*131)%300,4,4,{fill:'#fff',flat:1,line:0});if(k==2||k==5){oval(x,170,58,58,{fill:k==2?'#f0922e':'#45c0b0'});oval(x,176,92,16,{w:5})}}}
  if(i==2)pen([[-20,GY-50],[320,GY-44],[640,GY-54],[980,GY-46],[980,GY+30],[-20,GY+30]],{close:1,fill:'#4d9bd8'})}
 function draw(t){boil=Math.floor(t*7);n=0;at={};T=t;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
  const s=S,cam=s.cam;g.save();if(s.shake&&!calm)g.translate(rnd()*s.shake*60,rnd()*s.shake*60);const ai=s.ph==8?1:s.ph==9?2:s.ph==10?3:s.ph==6?0:Math.floor((cam+480)/AW);if(s.ph==12||s.ph>=2&&s.ph<3)sky('#f7b98f','#ffe9d0');else if(s.ph==9||!s.ph&&cam+480>NV0&&cam+480<NV1)noiteMar();else back1(ai,cam);
- g.save();g.translate(-cam,0);const vis=(x,w=150)=>x+w>cam&&x-w<cam+W;const fl=s.ph==11||s.ph>=1&&s.ph<1.8?'#c98f55':s.ph==12||s.ph>=2&&s.ph<3?'#93b87c':s.ph==8?'#d8a878':s.ph==9?'#b5763f':s.ph==10?'#a9b4c0':s.ph==7?'#c98f55':s.ph==6?'#a9d98c':s.ph==5?'#77718f':cam+480>CX?'#8d86a0':cam+480<RX?'#d8a878':ai<0?'#b9b4c2':AREA[Math.min(3,ai)].fl;if(cam<0)rua(vis,s);if(cam>AW*3&&(!s.ph||s.ph==1.8||s.ph>=3&&s.ph<5))castelin(vis,s);lojaD(vis,s);campoD(vis,s);palcoD(vis,s);ruinas(vis,s);dojo(vis,s);puzzleD(vis,s);masmorraD(vis,s);temploD(vis,s);if(cam<RX)casa(vis,s);
+ g.save();g.translate(-cam,0);const vis=(x,w=150)=>x+w>cam&&x-w<cam+W;const fl=s.ph==11||s.ph>=1&&s.ph<1.8?'#c98f55':s.ph==12||s.ph>=2&&s.ph<3?'#93b87c':s.ph==8?'#8d7f70':s.ph==9?'#b5763f':s.ph==10?'#a9b4c0':s.ph==7?'#c98f55':s.ph==6?'#a9d98c':s.ph==5?'#77718f':cam+480>CX?'#8d86a0':cam+480<RX?'#d8a878':ai<0?'#b9b4c2':AREA[Math.min(3,ai)].fl;if(cam<0)rua(vis,s);if(cam>AW*3&&(!s.ph||s.ph==1.8||s.ph>=3&&s.ph<5))castelin(vis,s);lojaD(vis,s);campoD(vis,s);palcoD(vis,s);ruinas(vis,s);dojo(vis,s);puzzleD(vis,s);masmorraD(vis,s);temploD(vis,s);if(cam<RX)casa(vis,s);
  let x=cam-40;const e=cam+W+40;for(const[a,b]of[...PIT,[1e9,1e9]]){if(b<x)continue;const r=Math.min(a,e);if(r>x)box(x,GY,r-x,140,{fill:fl});x=Math.max(x,b);if(x>=e)break}
- if(cam>ARENA)acido(vis,s);if(s.ph==5){murosD(vis,s);perigos(vis,s)}if(s.ph==7){bonecos(vis,s);if(vis(TR0+2150)&&!s.aberto[3]){box(TR0+2130,30,44,GY-30,{fill:'#8a4b2a'});for(let y=90;y<GY-40;y+=90)folha(TR0+2152,y,.6)}}navioD(vis,s);portoesD(vis,s);if(s.ph==9)tabuas(AR2,EN2);alvos(vis,s);itens(vis,s,t);
+ if(cam>ARENA)acido(vis,s);if(s.ph==5){murosD(vis,s);perigos(vis,s)}if(s.ph==7){bonecos(vis,s);if(vis(TR0+2150)&&!s.aberto[3]){box(TR0+2130,30,44,GY-30,{fill:'#8a4b2a'});for(let y=90;y<GY-40;y+=90)folha(TR0+2152,y,.6)}}entulhoD(vis,s);navioD(vis,s);portoesD(vis,s);if(s.ph==9)tabuas(AR2,EN2);alvos(vis,s);itens(vis,s,t);
  for(let i=0;i<5;i++)if((!s.ph||s.ph==1.8)&&vis(i*AW,300)){const on=s.port[i];gate(i*AW,GY,i==4?'CASTELO':i==0?'TEMPLO':i==3?'ESTAÇÃO':'',on,'gear');if(i==1||i==2)txt(AREA[i].n,i*AW,GY-210,27);mug('oculos',i*AW-180,GY,.68,{flip:1,eyes:on?'happy':'open',mouth:on?'grin':'flat',arm:[36,on?-60+sw(8,10):14]})}
  USE.forEach((u,i)=>{if(u.x>RX&&vis(u.x))LUGAR2[u.k]?LUGAR2[u.k](u.x,u,s):lugar(u,i,s)});
  for(const p of s.pl){if(p.q&&!s.lev[p.q]){if(vis(p.x+p.w/2,150)){g.save();g.setLineDash([12,10]);g.lineWidth=4;g.strokeStyle='#e2352fcc';g.strokeRect(p.x,p.y,p.w,26);g.restore()}continue}const a=p.x,w=p.w,c=p.k==1?p.t:0;if(p.k==3||!vis(a+w/2,250)||c>1)continue;const y=p.y+(c>.55?(c-.55)**2*1400:0),q=c&&c<.55?rnd()*7:0;box(a+q,y,w,p.k==1?20:30,{fill:p.k==1?'#e8c27a':p.k==2?'#4d86dc':'#8a4b2a'});if(p.k==1){for(let i=1;i<4;i++)tn(4,[a+q+w*i/4,y+3],[a+q+w*i/4-8,y+17])}else box(a+q,y,w,11,{fill:p.k==2?'#cfe3fb':'#fff6df',w:4})}
