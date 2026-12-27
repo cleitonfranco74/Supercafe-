@@ -24,6 +24,7 @@ npx wrangler deploy
 
 - História, personagens e design: Benício (design by author)
 - Voz do Super Café: Benício
+- Músicas do jogo: trilhas originais, tocadas por código no navegador
 - Outras vozes: geradas com [Chatterbox](https://github.com/resemble-ai/chatterbox) (MIT), a partir de vozes sintéticas do [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0)
 - Fontes: Londrina Solid e Patrick Hand, do Google Fonts
 
