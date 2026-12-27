@@ -468,7 +468,7 @@ function gigante(d,oldY){const s=S,b=s.doc,l=s.ali,A=AR2,Z=EN2,D=s.dif;s.rs??=[]
  else if(b.st=='poder'){if(b.tm<=0){b.st='pensa';b.tm=[.9,.6,.45][D]}}
  else if(b.st=='olhos'){if(b.tm>.46){b.lx+=(s.x-b.lx)*Math.min(1,d*7);b.ly+=(s.y-46-b.ly)*Math.min(1,d*7)}if(b.tm<=0){b.st='laser';b.tm=.5;s.shake=.25;fx('zap')}}
  else if(b.st=='laser'){const[X,Y1]=fimL(b);if([-1,1].some(q=>distS(s.x,s.y-46,b.x+q*40,OLHO,X,Y1)<42))hurt(Math.sign(s.x-b.x)||1);if(b.st=='laser'&&b.tm<=0){b.st='pensa';b.tm=[1.5,.9,.65][D]*(b.pl>0?1.35:1)}}
- else if(b.st=='gela'){if(b.tm<=0){fx('magic');s.branco=.5;if(s.on){s.gel=[1.3,1.7,2][D];s.vx=0;s.gj=1;fx('au');msg('CONGELOU! APERTE PULAR VÁRIAS VEZES!',1.8)}else msg('ESCAPOU DO GELO!',1.4);b.st='pensa';b.tm=[1.6,1.1,.75][D]}}
+ else if(b.st=='gela'){if(b.tm<=0){fx('magic');s.branco=.5;if(s.on){hurt(0);if(s.doc!=b||mode!='play')return;s.gel=[1.3,1.7,2][D];s.vx=s.vy=0;s.gj=1;fx('au');msg('CONGELOU! APERTE PULAR VÁRIAS VEZES!',1.8)}else msg('ESCAPOU DO GELO!',1.4);b.st='pensa';b.tm=[1.6,1.1,.75][D]}}
  else if(b.st=='fogo'){if(b.tm<=0){b.st='chama';b.tm=[1,1.3,1.6][D];fx('jato')}}
  else if(b.st=='chama'){if((s.x-b.x)*b.fd>10&&s.y>GY-78)hurt(-b.fd);if(b.st=='chama'&&b.tm<=0){b.st='pensa';b.tm=[1.3,.8,.6][D]}}
  else if(b.st=='ergue'){if(b.tm>.32)b.fx+=cl(s.x-b.fx,-1,1)*Math.min(Math.abs(s.x-b.fx),520*d);b.fx=cl(b.fx,A+80,Z-80);if(b.tm<=0)b.st='soca'}
