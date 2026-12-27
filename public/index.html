@@ -96,7 +96,7 @@ function arm(x,y,dx,dy,c='#fff',s=1){const hx=x+dx,hy=y+dy,a=Math.atan2(dy,dx),k
  pen(p,{w:17*s,j:1});pen(p,{w:8*s,line:c,j:1});put(hx,hy,s,a,()=>pen([[-4,-11],[8,-20],[13,-9],[27,-9],[17,1],[25,11],[10,9],[2,18],[-5,8]],{close:1,fill:c,flat:1,w:4}))}
 const talk=w=>lines.some(l=>l[2]==w&&T>=l[0]&&T<Math.min(l[1]-.4,l[0]+.5+l[3].length*.06));
 const KIND={cafe:'#fffdf8',irmao:'#a9c6ea',rose:'#ffd3e2',oculos:'#ddd2f2',cha:'#9b9aa6',mestre:'#c9e6b4'};
-function mug(who,x,y,s,o={}){const c=KIND[who],d=o.flip?-1:1,e=o.eyes||(who=='cha'?'mad':'open'),sq=o.sq||1;
+function mug(who,x,y,s,o={}){if(who=='cha'&&!o.novo)o={...o,mouth:o.mouth=='grin'?'flat':o.mouth,eyes:o.eyes=='happy'?'open':o.eyes};const c=KIND[who],d=o.flip?-1:1,e=o.eyes||(who=='cha'?'mad':'open'),sq=o.sq||1;
  let m=o.mouth||'flat';if(talk(who))m=e=='sad'?(Math.floor(T*7)%2?'o':'sad'):'talk';at[who]=[x,y-95*s];
  g.save();g.translate(x,y);if(!o.air){g.globalAlpha*=.16;g.fillStyle=INK;g.beginPath();g.ellipse(8*s,4*s,66*s,9*s,0,0,TAU);g.fill();g.globalAlpha/=.16}
  g.rotate(o.rot||0);g.scale(s/sq,s*sq);
