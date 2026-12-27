@@ -3,6 +3,7 @@
 <title>Super Café: o jogo</title>
 <meta name="description" content="Jogo de plataforma do Super Café: junte as 8 bolas mágicas e derrote o robô do Dr. Octupu.">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
+<meta name="author" content="Benício Garcia Franco">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Patrick+Hand&display=swap">
 <style>
@@ -12,7 +13,7 @@ html,body{height:100%}
 body{margin:0;background:#5a2ca0;color:#fff;font:18px/1.4 "Patrick Hand",cursive,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
 main{min-height:100%;max-width:1000px;margin:auto;padding:14px 16px 20px;display:flex;flex-direction:column;justify-content:center;gap:12px}
 h1{font:900 34px/1.05 "Londrina Solid",Impact,sans-serif;margin:0}
-#stage{position:relative;width:100%;max-width:calc((100vh - 190px)*1.6);min-width:min(100%,400px);margin:auto}
+#stage{position:relative;width:100%;max-width:calc((100vh - 240px)*1.6);min-width:min(100%,400px);margin:auto}
 canvas{display:block;width:100%;aspect-ratio:8/5;background:#fff;border-radius:6px;box-shadow:0 0 0 4px #1b1426;touch-action:none}
 button{font:inherit;font-size:20px;min-height:48px;padding:4px 20px;border:0;border-radius:24px;background:#ffd23b;color:#1b1426;cursor:pointer;touch-action:none}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -24,11 +25,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(max-width:600px){#stage{margin-bottom:60px}#skip{right:0;bottom:-60px}}
 .row a{color:#ffd23b;display:inline-flex;align-items:center;min-height:48px}
 [hidden]{display:none!important}
+footer{font-size:16px}
 </style></head><body><main>
 <h1>Super Café e as 8 bolas mágicas</h1>
 <div id="stage"><canvas id="c" width="960" height="600" role="img" aria-label="Jogo do Super Café"></canvas><button id="go">Jogar</button><button id="skip" hidden>Pular cena</button></div>
 <div class="pad"><button id="L" aria-label="Esquerda"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M22 4L6 15l16 11z"/></svg></button><button id="R" aria-label="Direita"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M8 4l16 11L8 26z"/></svg></button><button id="J">Pular</button></div>
 <div class="row"><p>Setas para andar, espaço para pular. Pise na cabeça dos vilões, desvie dos tiros e dos lápis. A bandeira enche os corações.</p><button id="direto">Ir direto ao robô</button><button id="pause">Pausar</button><button id="snd">Som ligado</button><a href="./">Ver o desenho</a></div>
+<footer>Design by author: Benício Garcia Franco<br>Copyright © 2026 Benício Garcia Franco. Todos os direitos reservados.</footer>
 </main><script src="vozes-jogo.js"></script><script>
 {
 const $=i=>document.getElementById(i),W=960,H=600,INK='#1b1426',TAU=Math.PI*2;
@@ -299,7 +302,7 @@ function draw(t){boil=Math.floor(t*7);n=0;at={};T=t;g.setTransform(1,0,0,1,0,0);
  if(mode=='pause')veil('PAUSADO','');
  if(mode=='win'){veil('VOCÊ VENCEU!','');for(let i=0;i<8;i++){const q=i/8*TAU+t;ball(480+Math.cos(q)*350,250+Math.sin(q)*150,26,s.got[i])}txt(`Tempo ${clock(s.t)}${best?', recorde '+clock(best):''}, ${s.mortes} ${s.mortes==1?'derrota':'derrotas'}`,480,335,42,'#fff')}
  g.restore();
- if(mode=='title'){sky('#ffe58a');floor('#d8a878',GY);for(let i=0;i<8;i++)ball(130+i*100,300+Math.sin(t*2+i*.8)*14,28,i?BALLS[i]:'#ffc400');put(480,110,1,-.03,()=>txt('SUPER CAFÉ',0,0,130,INK,LON));txt('E AS 8 BOLAS MÁGICAS',480,215,58,'#d8152c',LON);
+ if(mode=='title'){sky('#ffe58a');floor('#d8a878',GY);for(let i=0;i<8;i++)ball(130+i*100,300+Math.sin(t*2+i*.8)*14,28,i?BALLS[i]:'#ffc400');put(480,110,1,-.03,()=>txt('SUPER CAFÉ',0,0,130,INK,LON));txt('E AS 8 BOLAS MÁGICAS',480,215,58,'#d8152c',LON);txt('por Benício Garcia Franco',480,368,36);
   mug('cafe',190,560-Math.abs(Math.sin(t*5))*18,1.25,{eyes:'happy',mouth:'grin',arm:[44,-64],back:[-34,20]});mug('cha',770,560,1.25,{flip:1,mouth:'grit',arm:[44,-40],back:[-30,24]});zap(680,480,36)}
  box(5,5,W-10,H-10,{w:9})}
 function veil(a){g.fillStyle='#33196bcc';g.fillRect(0,0,W,H);txt(a,480,250,110,Y,LON)}

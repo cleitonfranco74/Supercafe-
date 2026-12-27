@@ -3,6 +3,7 @@
 <title>Super Café em movimento</title>
 <meta name="description" content="Desenho animado com vozes do gibi Super Café Universe, Parte 1.">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
+<meta name="author" content="Benício Garcia Franco">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Patrick+Hand&display=swap">
 <style>
@@ -27,6 +28,7 @@ nav button{background:var(--soft);color:var(--ink)}nav button[aria-current=true]
 #cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:20px 14px}
 #cast canvas{display:block;width:100%;aspect-ratio:1;background:#fff;border-radius:6px}
 #cast b{display:block;font:400 24px/1.1 "Londrina Solid",Impact,sans-serif;margin-top:8px}
+footer{margin-top:40px;font-size:17px}
 </style></head><body><main>
 <header><h1>Super Café Universe</h1><p>O gibi da Parte 1 em movimento, redesenhado a partir das páginas originais.</p><a class="ir" href="jogo.html">Jogar o jogo</a></header>
 <div id="stage"><canvas id="c" width="960" height="720" role="img" aria-label="Desenho animado do gibi Super Café Universe, Parte 1"></canvas>
@@ -34,6 +36,7 @@ nav button{background:var(--soft);color:var(--ink)}nav button[aria-current=true]
 <div class="bar"><button id="play">Assistir</button><button id="prev">Voltar cena</button><button id="next">Próxima cena</button><input id="seek" type="range" min="0" max="100" step="0.05" value="0" aria-label="Posição no desenho"><button id="snd" aria-pressed="true">Som ligado</button><button id="vox" aria-pressed="true">Vozes ligadas</button></div>
 <nav id="nav" aria-label="Cenas"></nav>
 <h2>Quem é quem</h2><div id="cast"></div>
+<footer>Design by author: Benício Garcia Franco<br>Copyright © 2026 Benício Garcia Franco. Todos os direitos reservados.</footer>
 </main>
 <script src="vozes.js"></script>
 <script>
@@ -158,7 +161,7 @@ const SC=[
  const w='UNIVERSE',c=['#4d86dc','#74c04c','#ffd21f','#e2557c','#9a4fd0','#f0922e','#45c0b0','#d8152c'];
  put(480,90,back(P(.1,.6)),-.03,()=>txt('SUPER CAFÉ',0,0,112,INK,LON));
  [...w].forEach((l,i)=>{const k=P(.7+i*.12,1.1+i*.12);if(k)put(160+i*92,205+sw(3,5,i),back(k),0,()=>{g.lineWidth=14;g.strokeStyle=INK;g.lineJoin='round';g.font=`900 118px ${LON},Impact`;g.textAlign='center';g.textBaseline='middle';g.strokeText(l,0,0);txt(l,0,0,118,c[i],LON)})});
- txt('PARTE 1',480,302,48);
+ txt('PARTE 1',480,296,48);if(T>1.8)txt('por Benício Garcia Franco',480,350,40);
  mug('cafe',mix(-150,270,back(P(.3,1))),650-hop(5,14),1.7,{mouth:'grin',eyes:'happy',arm:[44,-70+sw(9,14)],back:[-34,20]});
  mug('cha',mix(1110,700,back(P(.9,1.6))),650,1.7,{mouth:'grit',flip:1,arm:[52,-34],back:[-30,24]});if(T>1.6)zap(588,552,42)}},
 {n:'Bom dia!',d:9,L:[[1.2,3.4,'cafe','BOM DIA!',420,190],[4,6.2,'cafe','ACORDA, IRMÃO!',430,190],[6.9,8.8,'irmao','AI! JÁ ACORDEI...',600,170]],S:[[1,'boing'],[4.6,'pop'],[5.1,'pow']],f(){
