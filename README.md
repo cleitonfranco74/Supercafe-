@@ -1,6 +1,6 @@
 # Super Café Universe
 
-O gibi **Super Café Universe, Parte 1** em movimento, feito a partir das páginas desenhadas à mão por **Benício Garcia Franco**.
+O gibi **Super Café Universe, Parte 1** em movimento, feito a partir das páginas desenhadas à mão por **Benício**.
 
 - `public/index.html`: desenho animado com vozes e gibi para folhear
 - `public/original/`: páginas originais do gibi, digitalizadas
@@ -21,12 +21,12 @@ npx wrangler deploy
 
 ## Créditos
 
-- História, personagens e design: Benício Garcia Franco (design by author)
+- História, personagens e design: Benício (design by author)
 - Vozes: [Piper](https://github.com/OHF-Voice/piper1-gpl), modelos pt_BR faber, cadu e jeff (CC0)
 - Fontes: Londrina Solid e Patrick Hand, do Google Fonts
 
 ## Direitos autorais
 
-Copyright © 2026 Benício Garcia Franco. Todos os direitos reservados.
+Copyright © 2026 Benício. Todos os direitos reservados.
 
 As vozes e as fontes citadas acima seguem as próprias licenças.

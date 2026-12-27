@@ -3,7 +3,7 @@
 <title>Super Café em movimento</title>
 <meta name="description" content="Super Café Universe, Parte 1: desenho animado com vozes e gibi para folhear.">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
-<meta name="author" content="Benício Garcia Franco">
+<meta name="author" content="Benício">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Patrick+Hand&display=swap">
 <style>
@@ -53,7 +53,7 @@ button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 <div id="livro"></div>
 <div class="vez"><button id="ant">Anterior</button><span id="onde" aria-live="polite"></span><button id="prox">Próxima</button></div></section>
 <h2>Quem é quem</h2><div id="cast"></div>
-<footer>Design by author: Benício Garcia Franco<br>Copyright © 2026 Benício Garcia Franco. Todos os direitos reservados.</footer>
+<footer>Design by author: Benício<br>Copyright © 2026 Benício. Todos os direitos reservados.</footer>
 </main>
 <script src="vozes.js"></script>
 <script>
@@ -178,7 +178,7 @@ const SC=[
  const w='UNIVERSE',c=['#4d86dc','#74c04c','#ffd21f','#e2557c','#9a4fd0','#f0922e','#45c0b0','#d8152c'];
  put(480,90,back(P(.1,.6)),-.03,()=>txt('SUPER CAFÉ',0,0,112,INK,LON));
  [...w].forEach((l,i)=>{const k=P(.7+i*.12,1.1+i*.12);if(k)put(160+i*92,205+sw(3,5,i),back(k),0,()=>{g.lineWidth=14;g.strokeStyle=INK;g.lineJoin='round';g.font=`900 118px ${LON},Impact`;g.textAlign='center';g.textBaseline='middle';g.strokeText(l,0,0);txt(l,0,0,118,c[i],LON)})});
- txt('PARTE 1',480,296,48);if(T>1.8)txt('por Benício Garcia Franco',480,350,40);
+ txt('PARTE 1',480,296,48);if(T>1.8)txt('por Benício',480,350,40);
  mug('cafe',mix(-150,270,back(P(.3,1))),650-hop(5,14),1.7,{mouth:'grin',eyes:'happy',arm:[44,-70+sw(9,14)],back:[-34,20]});
  mug('cha',mix(1110,700,back(P(.9,1.6))),650,1.7,{mouth:'grit',flip:1,arm:[52,-34],back:[-30,24]});if(T>1.6)zap(588,552,42)}},
 {n:'Bom dia!',d:9,L:[[1.2,3.4,'cafe','BOM DIA!',420,190],[4,6.2,'cafe','ACORDA, IRMÃO!',430,190],[6.9,8.8,'irmao','AI! JÁ ACORDEI...',600,170]],S:[[1,'boing'],[4.6,'pop'],[5.1,'pow']],f(){
@@ -320,7 +320,7 @@ const init=()=>{drawCast();show()};init();document.fonts?.load&&Promise.all(['40
 // quadros: [cena, segundo]; duas por página
 const QUADROS=[[1,2.2],[1,4.9],[1,5.3],[1,7.7],[2,2],[2,5.6],[2,8.2],[3,2],[3,5.6],[3,8.6],[4,2],[4,5.2],[4,9],[5,1.9],[5,4.4],[5,7.1],[5,8.5],[5,10.4],[5,12],[6,2],[6,5.2],[6,8.2],[6,10.2],[7,.8],[7,2.2],[7,4.3],[7,5.2],[7,9],[7,12.4],[8,2.4],[8,5.2],[8,8.8],[8,12.8],[9,1.4],[9,3.3],[9,5.2],[9,7.6],[9,9.6],[9,11.6],[9,14],[10,2.4],[10,6.6],[11,2],[11,5],[11,7.8],[11,9.6],[11,12.8],[11,15]];
 const PW=800,PH=1200,FALA=QUADROS.map(([i,t])=>SC[i].L.filter(l=>t>=l[0]&&t<=l[1]).map(l=>l[3]).join(' ')||SC[i].n);
-const LIVRO={cor:{n:QUADROS.length/2+2,alt:p=>p==0?'Capa: Super Café Universe, Parte 1, por Benício Garcia Franco':p>QUADROS.length/2?'Contracapa':FALA.slice(p*2-2,p*2).join(' / ')},original:{n:27,alt:p=>p?'Página '+(p+1)+' do gibi original':'Capa do gibi original'}};
+const LIVRO={cor:{n:QUADROS.length/2+2,alt:p=>p==0?'Capa: Super Café Universe, Parte 1, por Benício':p>QUADROS.length/2?'Contracapa':FALA.slice(p*2-2,p*2).join(' / ')},original:{n:27,alt:p=>p?'Página '+(p+1)+' do gibi original':'Capa do gibi original'}};
 let tipo='cor',pg=0,duplo=false,virando=null;const pronto=new Map();
 const naTela=(k,f)=>{const m=g;g=k.getContext('2d');f();g=m};
 const quadro=document.createElement('canvas');quadro.width=W;quadro.height=H;
@@ -330,9 +330,9 @@ function capa(){boil=1;n=40;T=1.2;lines=[];g.save();g.scale(PW/W,PW/W);const HH=
  const c=['#4d86dc','#74c04c','#ffd21f','#e2557c','#9a4fd0','#f0922e','#45c0b0','#d8152c'];[...'UNIVERSE'].forEach((l,i)=>{g.lineWidth=16;g.strokeStyle=INK;g.lineJoin='round';txt(l,130+i*100,265,140,INK,LON);g.strokeText(l,130+i*100,265);txt(l,130+i*100,265,140,c[i],LON)});txt('PARTE 1',480,375,56);
  mug('cafe',255,770,1.85,{rot:-.08,eyes:'happy',mouth:'grin',arm:[44,-74],back:[-30,26]});mug('cha',710,770,1.85,{flip:1,rot:.08,mouth:'grit',arm:[44,-50],back:[-30,26]});zap(545,615,46);
  man('dr',480,1190,1.35,{a:[-120,-130],b:[120,-130]});oval(480,1180,150,120,{fill:'#7fb8ea'});pen([[380,1120],[440,1090],[470,1140],[430,1190],[390,1170]],{close:1,fill:'#7cc36a'});pen([[510,1130],[570,1110],[600,1180],[550,1230],[520,1190]],{close:1,fill:'#7cc36a'});
- dog(190,1300,1.2,{tongue:1,mouth:'grin'});man('cruddy',770,1330,1.05);box(-10,1340,980,120,{fill:'#ffd21f'});txt('Benício Garcia Franco',480,1392,56);g.restore()}
+ dog(190,1300,1.2,{tongue:1,mouth:'grin'});man('cruddy',770,1330,1.05);box(-10,1340,980,120,{fill:'#ffd21f'});txt('Benício',480,1392,56);g.restore()}
 function pinta(k,p){naTela(k,()=>{g.setTransform(1,0,0,1,0,0);if(p==0)return capa();g.fillStyle='#fff';g.fillRect(0,0,PW,PH);
- if(p==LIVRO.cor.n-1){g.fillStyle='#ffd21f';g.fillRect(0,0,PW,PH);boil=1;n=9;T=1;lines=[];mug('cafe',400,640,2.2,{eyes:'happy',mouth:'grin',arm:[46,-70],back:[-40,-60]});txt('FIM DA PARTE 1',400,200,100,'#d8152c',LON);txt('Design by author',400,840,42);txt('Benício Garcia Franco',400,895,52);txt('Copyright © 2026',400,1010,36);txt('Todos os direitos reservados',400,1055,36);return}
+ if(p==LIVRO.cor.n-1){g.fillStyle='#ffd21f';g.fillRect(0,0,PW,PH);boil=1;n=9;T=1;lines=[];mug('cafe',400,640,2.2,{eyes:'happy',mouth:'grin',arm:[46,-70],back:[-40,-60]});txt('FIM DA PARTE 1',400,200,100,'#d8152c',LON);txt('Design by author',400,840,42);txt('Benício',400,895,52);txt('Copyright © 2026',400,1010,36);txt('Todos os direitos reservados',400,1055,36);return}
  for(let i=0;i<2;i++){const[c,t]=QUADROS[p*2-2+i],m=g;g=quadro.getContext('2d');frame(SC[c].t+t);g=m;g.setTransform(1,0,0,1,0,0);g.drawImage(quadro,30,24+i*568,740,555)}txt(p,400,1176,34)})}
 function folha(p){const e=document.createElement('div');e.className='folha';if(p<0||p>=LIVRO[tipo].n){e.classList.add('vazia');return e}
  const id=tipo+p;let f=pronto.get(id);if(!f){if(tipo=='cor'){f=document.createElement('canvas');f.width=PW;f.height=PH;pinta(f,p)}else{f=new Image;f.src='original/'+String(p+1).padStart(2,'0')+'.jpg'}pronto.set(id,f);if(pronto.size>12)pronto.delete(pronto.keys().next().value)}
