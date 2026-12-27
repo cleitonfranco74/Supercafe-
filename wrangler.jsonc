@@ -1,5 +1,6 @@
 {
-  "name": "super-cafe",
+  "name": "supercafe",
+  "workers_dev": true,
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public" }
 }
