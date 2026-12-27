@@ -2,7 +2,8 @@
 
 O gibi **Super Café Universe, Parte 1** em movimento, feito a partir das páginas desenhadas à mão por **Benício Garcia Franco**.
 
-- `public/index.html`: desenho animado, com 12 cenas e vozes
+- `public/index.html`: desenho animado com vozes e gibi para folhear
+- `public/original/`: páginas originais do gibi, digitalizadas
 - `public/jogo.html`: jogo de plataforma, com 4 mundos, 2 chefões e cenas animadas
 - `public/vozes.js` e `public/vozes-jogo.js`: as falas gravadas
 

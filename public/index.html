@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Super Café em movimento</title>
-<meta name="description" content="Desenho animado com vozes do gibi Super Café Universe, Parte 1.">
+<meta name="description" content="Super Café Universe, Parte 1: desenho animado com vozes e gibi para folhear.">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <meta name="author" content="Benício Garcia Franco">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -29,12 +29,29 @@ nav button{background:var(--soft);color:var(--ink)}nav button[aria-current=true]
 #cast canvas{display:block;width:100%;aspect-ratio:1;background:#fff;border-radius:6px}
 #cast b{display:block;font:400 24px/1.1 "Londrina Solid",Impact,sans-serif;margin-top:8px}
 footer{margin-top:40px;font-size:17px}
+.modos{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.modos button{background:var(--soft);color:var(--ink)}.modos button[aria-pressed=true]{background:var(--btn);color:var(--on)}
+.modos.g button{font-size:22px;flex:1 1 150px;max-width:260px;min-height:52px;border-radius:26px}
+#livro{position:relative;display:flex;margin:auto;aspect-ratio:2/3;width:min(100%,calc((100vh - 325px)*.6667),560px);min-width:min(100%,300px);perspective:2200px;cursor:pointer;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}
+#livro.duplo{aspect-ratio:4/3;width:min(100%,calc((100vh - 325px)*1.3333));min-width:min(100%,620px)}
+.folha{flex:1;height:100%;background:#fff;box-shadow:0 0 0 3px #1b1426;border-radius:4px;overflow:hidden}
+.folha.vazia{background:none;box-shadow:none}
+.folha canvas,.folha img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.gira{position:absolute;top:0;width:100%;height:100%;transform-style:preserve-3d;z-index:2;transform-origin:left}
+.duplo .gira{width:50%}.gira.dir{left:0}.duplo .gira.dir{left:50%}.gira.esq{left:0;transform-origin:right}
+.gira .folha{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.gira .verso{transform:rotateY(180deg)}
+.vez{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;margin-top:14px}.vez span{min-width:120px;text-align:center}
+button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 </style></head><body><main>
-<header><h1>Super Café Universe</h1><p>O gibi da Parte 1 em movimento, redesenhado a partir das páginas originais.</p><a class="ir" href="jogo.html">Jogar o jogo</a></header>
-<div id="stage"><canvas id="c" width="960" height="720" role="img" aria-label="Desenho animado do gibi Super Café Universe, Parte 1"></canvas>
+<header><h1>Super Café Universe</h1><p>A história da Parte 1 para assistir em movimento ou ler como gibi. Clique na página para virar.</p><a class="ir" href="jogo.html">Jogar o jogo</a></header>
+<div class="modos g" role="group" aria-label="Como ver a história"><button id="m-filme" aria-pressed="true">Desenho animado</button><button id="m-gibi" aria-pressed="false">Gibi</button></div>
+<section id="filme"><div id="stage"><canvas id="c" width="960" height="720" role="img" aria-label="Desenho animado do gibi Super Café Universe, Parte 1"></canvas>
 <button id="big" aria-label="Assistir"><svg viewBox="0 0 40 40" width="64" height="64" aria-hidden="true"><path d="M14 8l19 12-19 12z" fill="currentColor"/></svg></button></div>
 <div class="bar"><button id="play">Assistir</button><button id="prev">Voltar cena</button><button id="next">Próxima cena</button><input id="seek" type="range" min="0" max="100" step="0.05" value="0" aria-label="Posição no desenho"><button id="snd" aria-pressed="true">Som ligado</button><button id="vox" aria-pressed="true">Vozes ligadas</button></div>
-<nav id="nav" aria-label="Cenas"></nav>
+<nav id="nav" aria-label="Cenas"></nav></section>
+<section id="gibi" hidden><div class="modos" role="group" aria-label="Versão do gibi"><button id="t-cor" aria-pressed="true">Colorido</button><button id="t-original" aria-pressed="false">Páginas originais</button></div>
+<div id="livro"></div>
+<div class="vez"><button id="ant">Anterior</button><span id="onde" aria-live="polite"></span><button id="prox">Próxima</button></div></section>
 <h2>Quem é quem</h2><div id="cast"></div>
 <footer>Design by author: Benício Garcia Franco<br>Copyright © 2026 Benício Garcia Franco. Todos os direitos reservados.</footer>
 </main>
@@ -299,5 +316,55 @@ $('cast').innerHTML=CAST.map(c=>`<div><canvas width="360" height="360" aria-hidd
 function drawCast(){const main=g;T=1;lines=[];CAST.forEach((c,i)=>{g=$('cast').children[i].firstChild.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,360,360);n=i*500;const k=c[0];
  if(k=='cao')dog(170,290,1.35,{tongue:1,mouth:'grin'});else if(KIND[k])mug(k,172,300,1.5,{mouth:k=='cha'?'grit':k=='oculos'?'flat':'grin',arm:[40,-44],back:[-20,24]});else man(k,180,342,.93,{})});g=main}
 const init=()=>{drawCast();show()};init();document.fonts?.load&&Promise.all(['400 40px "Patrick Hand"','900 40px "Londrina Solid"'].map(f=>document.fonts.load(f))).then(init,()=>{});
+// ---------- gibi: páginas que viram ----------
+// quadros: [cena, segundo]; duas por página
+const QUADROS=[[1,2.2],[1,4.9],[1,5.3],[1,7.7],[2,2],[2,5.6],[2,8.2],[3,2],[3,5.6],[3,8.6],[4,2],[4,5.2],[4,9],[5,1.9],[5,4.4],[5,7.1],[5,8.5],[5,10.4],[5,12],[6,2],[6,5.2],[6,8.2],[6,10.2],[7,.8],[7,2.2],[7,4.3],[7,5.2],[7,9],[7,12.4],[8,2.4],[8,5.2],[8,8.8],[8,12.8],[9,1.4],[9,3.3],[9,5.2],[9,7.6],[9,9.6],[9,11.6],[9,14],[10,2.4],[10,6.6],[11,2],[11,5],[11,7.8],[11,9.6],[11,12.8],[11,15]];
+const PW=800,PH=1200,FALA=QUADROS.map(([i,t])=>SC[i].L.filter(l=>t>=l[0]&&t<=l[1]).map(l=>l[3]).join(' ')||SC[i].n);
+const LIVRO={cor:{n:QUADROS.length/2+2,alt:p=>p==0?'Capa: Super Café Universe, Parte 1, por Benício Garcia Franco':p>QUADROS.length/2?'Contracapa':FALA.slice(p*2-2,p*2).join(' / ')},original:{n:27,alt:p=>p?'Página '+(p+1)+' do gibi original':'Capa do gibi original'}};
+let tipo='cor',pg=0,duplo=false,virando=null;const pronto=new Map();
+const naTela=(k,f)=>{const m=g;g=k.getContext('2d');f();g=m};
+const quadro=document.createElement('canvas');quadro.width=W;quadro.height=H;
+function capa(){boil=1;n=40;T=1.2;lines=[];g.save();g.scale(PW/W,PW/W);const HH=PH*W/PW;
+ for(const[x,c]of[[0,'#ffe58a'],[480,'#cbb2f2']]){g.fillStyle=c;g.fillRect(x,0,480,HH);g.globalAlpha=.6;g.fillStyle=g.createPattern(tex,'repeat');g.fillRect(x,0,480,HH);g.globalAlpha=1}
+ pen(Array.from({length:14},(_,i)=>[480+(i%2?14:-14),-20+i*115]),{w:7});txt('SUPER CAFÉ',480,120,150,INK,LON);
+ const c=['#4d86dc','#74c04c','#ffd21f','#e2557c','#9a4fd0','#f0922e','#45c0b0','#d8152c'];[...'UNIVERSE'].forEach((l,i)=>{g.lineWidth=16;g.strokeStyle=INK;g.lineJoin='round';txt(l,130+i*100,265,140,INK,LON);g.strokeText(l,130+i*100,265);txt(l,130+i*100,265,140,c[i],LON)});txt('PARTE 1',480,375,56);
+ mug('cafe',255,770,1.85,{rot:-.08,eyes:'happy',mouth:'grin',arm:[44,-74],back:[-30,26]});mug('cha',710,770,1.85,{flip:1,rot:.08,mouth:'grit',arm:[44,-50],back:[-30,26]});zap(545,615,46);
+ man('dr',480,1190,1.35,{a:[-120,-130],b:[120,-130]});oval(480,1180,150,120,{fill:'#7fb8ea'});pen([[380,1120],[440,1090],[470,1140],[430,1190],[390,1170]],{close:1,fill:'#7cc36a'});pen([[510,1130],[570,1110],[600,1180],[550,1230],[520,1190]],{close:1,fill:'#7cc36a'});
+ dog(190,1300,1.2,{tongue:1,mouth:'grin'});man('cruddy',770,1330,1.05);box(-10,1340,980,120,{fill:'#ffd21f'});txt('Benício Garcia Franco',480,1392,56);g.restore()}
+function pinta(k,p){naTela(k,()=>{g.setTransform(1,0,0,1,0,0);if(p==0)return capa();g.fillStyle='#fff';g.fillRect(0,0,PW,PH);
+ if(p==LIVRO.cor.n-1){g.fillStyle='#ffd21f';g.fillRect(0,0,PW,PH);boil=1;n=9;T=1;lines=[];mug('cafe',400,640,2.2,{eyes:'happy',mouth:'grin',arm:[46,-70],back:[-40,-60]});txt('FIM DA PARTE 1',400,200,100,'#d8152c',LON);txt('Design by author',400,840,42);txt('Benício Garcia Franco',400,895,52);txt('Copyright © 2026',400,1010,36);txt('Todos os direitos reservados',400,1055,36);return}
+ for(let i=0;i<2;i++){const[c,t]=QUADROS[p*2-2+i],m=g;g=quadro.getContext('2d');frame(SC[c].t+t);g=m;g.setTransform(1,0,0,1,0,0);g.drawImage(quadro,30,24+i*568,740,555)}txt(p,400,1176,34)})}
+function folha(p){const e=document.createElement('div');e.className='folha';if(p<0||p>=LIVRO[tipo].n){e.classList.add('vazia');return e}
+ const id=tipo+p;let f=pronto.get(id);if(!f){if(tipo=='cor'){f=document.createElement('canvas');f.width=PW;f.height=PH;pinta(f,p)}else{f=new Image;f.src='original/'+String(p+1).padStart(2,'0')+'.jpg'}pronto.set(id,f);if(pronto.size>12)pronto.delete(pronto.keys().next().value)}
+ if(tipo=='cor'){const k=document.createElement('canvas');k.width=PW;k.height=PH;k.getContext('2d').drawImage(f,0,0);k.setAttribute('role','img');k.setAttribute('aria-label',LIVRO.cor.alt(p));e.append(k)}else{const m=f.cloneNode();m.alt=LIVRO.original.alt(p);m.draggable=false;e.append(m)}return e}
+// no modo duplo, pg é sempre a página da direita ou a capa: par 0 | 1-2 | 3-4 ...
+const esq=()=>pg?pg%2?pg:pg-1:-1,passo=d=>duplo?(d>0?(pg?esq()+2:1):(esq()<=1?0:esq()-2)):pg+d;
+const cabe=p=>p>=0&&p<LIVRO[tipo].n;
+function monta(){const L=$('livro');L.className=duplo?'duplo':'';L.replaceChildren(...(duplo?[folha(pg?esq():-1),folha(pg?esq()+1:0)]:[folha(pg)]));const N=LIVRO[tipo].n,a=duplo&&pg?esq():pg,b=duplo&&pg&&cabe(a+1)?a+1:a;
+ $('onde').textContent=a==0?'Capa':`Página${b>a?'s':''} ${a}${b>a?' e '+b:''} de ${N-1}`;$('ant').disabled=!cabe(passo(-1))||pg==0;$('prox').disabled=!cabe(passo(1));
+ setTimeout(()=>{if(!$('gibi').hidden&&!virando)for(const p of[b+1,b+2])if(cabe(p))folha(p)},250)}
+function vira(d){if(virando){virando.finish();return}const alvo=passo(d);if(!cabe(alvo)||(d<0&&pg==0))return;const L=$('livro'),velho=[...L.children],de=pg;pg=alvo;
+ const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;if(calmo||!L.animate){monta();return}
+ const gira=document.createElement('div');gira.className='gira';let de1,ate;
+ if(duplo){monta();const[ne,nd]=[...L.children];
+  if(d>0){gira.append(velho[1],ne.cloneNode(true));copia(ne,gira.lastChild);ne.replaceWith(velho[0]);gira.classList.add('dir');de1=0;ate=-180;gira.fim=ne}
+  else{gira.append(velho[0],nd.cloneNode(true));copia(nd,gira.lastChild);nd.replaceWith(velho[1]);gira.classList.add('esq');de1=0;ate=180;gira.fim=nd}
+  gira.lastChild.classList.add('verso')}
+ else{monta();const nova=L.firstChild;if(d>0){gira.append(velho[0]);de1=0;ate=-115}else{L.replaceChildren(velho[0]);gira.append(nova);de1=-115;ate=0}gira.classList.add('dir')}
+ L.append(gira);passar();const a=virando=gira.animate([{transform:`rotateY(${de1}deg)`},{transform:`rotateY(${ate}deg)`}],{duration:620,easing:'cubic-bezier(.45,.05,.35,1)'});a.onfinish=()=>{virando=null;monta()}}
+const copia=(a,b)=>{const x=a.querySelector('canvas'),y=b.querySelector('canvas');if(x)y.getContext('2d').drawImage(x,0,0)};
+function passar(){if(vol&&ac)for(let i=0;i<5;i++)tone(ac,ac.destination,ac.currentTime+i*.035,'triangle',900-i*90,300,.06,.03)}
+const ligaSom=()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}};
+let x0=null,arrasto=false;$('livro').onpointerdown=e=>{x0=e.clientX;arrasto=false};$('livro').onpointerup=e=>{if(x0!=null&&Math.abs(e.clientX-x0)>40){arrasto=true;ligaSom();vira(e.clientX<x0?1:-1)}x0=null};
+$('livro').onclick=e=>{if(arrasto){arrasto=false;return}ligaSom();const r=$('livro').getBoundingClientRect(),m=(e.clientX-r.left)/r.width;vira(m<(duplo?.5:.3)?-1:1)};
+$('ant').onclick=()=>{ligaSom();vira(-1)};$('prox').onclick=()=>{ligaSom();vira(1)};
+addEventListener('keydown',e=>{if($('gibi').hidden||e.target.matches('input'))return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();vira(d)}});
+for(const t of['cor','original'])$('t-'+t).onclick=()=>{if(virando)virando.finish();tipo=t;pg=0;for(const q of['cor','original'])$('t-'+q).setAttribute('aria-pressed',q==t);monta()};
+function modo(m,h){const l=m=='gibi';set(false);$('gibi').hidden=!l;$('filme').hidden=l;$('m-gibi').setAttribute('aria-pressed',l);$('m-filme').setAttribute('aria-pressed',!l);if(l)medir(1);if(h)try{history.replaceState(null,'',l?'#gibi':'#desenho')}catch(e){}}
+$('m-gibi').onclick=()=>modo('gibi',1);$('m-filme').onclick=()=>modo('filme',1);
+function medir(f){const d=$('gibi').clientWidth>=700;if(d!==duplo||f){duplo=d;if(virando){virando.onfinish=null;virando.cancel();virando=null}monta()}}
+const olho=new ResizeObserver(()=>{if(!$('gibi').hidden)medir()});olho.observe(document.querySelector('main'));
+const rota=()=>{if(location.hash=='#gibi')modo('gibi');else if(location.hash=='#desenho')modo('filme')};addEventListener('hashchange',rota);
+document.fonts?.ready.then(()=>{pronto.clear();if(!$('gibi').hidden)monta()});rota();
 }
 </script></body></html>
