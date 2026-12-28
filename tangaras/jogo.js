@@ -82,7 +82,7 @@ const CENAS = {
     ['ladeira', 'Benidict', 'O filho, Beni para os amigos. É brigão e encrenqueiro, mas tem um coração enorme. Voa por alguns instantes girando a cauda e, com a cabeçada, quebra caixas e devolve barris.', 'um', 'benidict'],
     ['bosque', 'Os Tangarás', 'O povo de cachorros azuis que vive na mata. Acordam a floresta com sua dança e dão conselhos pelo caminho. Pare perto deles para ouvi-los.', 'danca'],
     ['pantanal', 'Benício', 'O melhor amigo dos dois. Chega voando em sua pipa quando a situação aperta: traz uma vida, um escudo e faz os bichos dormirem.', 'um', 'benicio'],
-    ['ladeira', 'Tia Paula', 'A dona da melhor cozinha da região. Ao fim de cada fase, serve na tigela os petiscos que vocês juntaram pelo caminho.', 'um', 'paula'],
+    ['ladeira', 'Tia Paula', 'A dona de Simon e Benidict, e quem mais ama essa dupla. Ao fim de cada fase, espera os dois em casa com carinho e a tigela cheia.', 'um', 'paula'],
     ['castelo', 'Don Mau-Miau', 'O chefão. É um gato angorá enorme, de fala mansa, chapéu e rosa na lapela. Mandou roubar as penas douradas e espera vocês em seu castelo, na Itália.', 'um', 'maumiau'],
     ['franca', 'Monsieur Croissant', 'O capanga que se acha um gênio. É um Chartreux e vive no Museu do Louvre, na França. Quando ele parar para explicar um de seus planos, ataque!', 'um', 'croissant'],
     ['vinicola', 'Nico', 'O capanga casca-grossa. Este cane corso branco vive em uma vinícola na Itália e adora pizza. Pule por cima quando ele correr: ao bater na grade, ele fica tonto.', 'um', 'nico']

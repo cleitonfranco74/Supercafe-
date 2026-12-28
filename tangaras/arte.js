@@ -238,7 +238,7 @@ function tiaPaula(c, t, o) {
   c.save(); c.translate(0, b);
   c.beginPath(); c.roundRect(-6, -84, 12, 18, 4); cheio(c, p, L, 2);
   // braços à mostra
-  for (const l of [-1, 1]) { c.save(); c.scale(l, 1); c.translate(16, -71); c.rotate((o.feliz ? -2.3 : -.6) + ac); if (l > 0 && !o.feliz) { c.beginPath(); c.moveTo(1, 32); c.lineTo(1, 62); cheio(c, 0, L, 7.4); c.beginPath(); c.moveTo(1, 32); c.lineTo(1, 62); cheio(c, 0, '#c98142', 4.4); elipse(c, 1, 66, 7, 9, '#c98142', L); } forma(c, [-5, -1, 0, -7, 5, -1, 7, 14, 4, 32, 0, 35, -4, 32, -6, 14, -5, -1], p, L, 2); elipse(c, 0, 35, 6, 6, p, L); c.restore(); }
+  for (const l of [-1, 1]) { c.save(); c.scale(l, 1); c.translate(16, -71); c.rotate((o.feliz ? -2.3 : -.6) + ac); if (l > 0 && !o.feliz) { c.save(); c.translate(0, 35); c.rotate(.6 - ac); const guia = () => { c.beginPath(); c.moveTo(-2, 2); c.bezierCurveTo(-9, 12, -7, 24, 0, 24); c.bezierCurveTo(7, 24, 8, 12, 2, 2); }; guia(); cheio(c, 0, L, 5.4); guia(); cheio(c, 0, '#fff', 3); c.setLineDash([4, 4]); guia(); c.lineCap = 'butt'; cheio(c, 0, '#e5322d', 3); c.setLineDash([]); elipse(c, 0, 25, 2.6, 3.2, '#f2b632', L); c.restore(); } forma(c, [-5, -1, 0, -7, 5, -1, 7, 14, 4, 32, 0, 35, -4, 32, -6, 14, -5, -1], p, L, 2); elipse(c, 0, 35, 6, 6, p, L); c.restore(); }
   // regata creme e colar
   forma(c, [-17, -70, -15, -75, -10, -76, -6, -65, 0, -65, 6, -65, 10, -76, 15, -75, 17, -70, 15, -60, 18, -47, 0, -42, -18, -47, -15, -60, -17, -70], creme, L, 2.2); c.beginPath(); c.moveTo(-9, -73); c.quadraticCurveTo(-5, -62.5, 0, -62.5); c.quadraticCurveTo(5, -62.5, 9, -73); cheio(c, 0, '#d8c6a6', 1.6);
   c.beginPath(); c.moveTo(-6, -75); c.quadraticCurveTo(0, -65, 6, -75); cheio(c, 0, ouro, 1.4); elipse(c, 0, -69, 1.8, 2.2, ouro);
