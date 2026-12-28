@@ -1123,7 +1123,7 @@ const NOS=[[110,440],[235,270],[350,430],[470,275],[590,430],[705,270],[815,415]
 let faseIni=1;
 // guarda a última fase alcançada; o botão Continuar volta ao começo dela
 const CHV='superCafeSalvo';
-const salvo=()=>{try{const v=JSON.parse(localStorage[CHV]||'null');if(v&&!v.ord&&!(v.snap&&v.ver==VER)&&v.fase==7){v.fase=6;v.snap=null}return v&&v.fase>=1&&v.fase<=8&&(v.fase>1||v.snap)&&v.dif>=0&&v.dif<=2&&v.vidas>0&&v.max>0?v:null}catch(e){return null}};
+const salvo=()=>{try{const v=JSON.parse(localStorage[CHV]||'null');if(v&&!v.ord&&!(v.snap&&v.ver==VER)&&v.fase==7){v.fase=6;v.snap=null}if(v&&v.snap&&v.snap.ph==12&&!v.snap.v?.[2]){v.fase=6;v.snap=null}return v&&v.fase>=1&&v.fase<=8&&(v.fase>1||v.snap)&&v.dif>=0&&v.dif<=2&&v.vidas>0&&v.max>0?v:null}catch(e){return null}};
 const guarda=(fase,parte='')=>{const s=S;if(SIM||fase<2)return;try{localStorage[CHV]=JSON.stringify({ord:1,fase,parte,dif:s.dif,vidas:Math.max(1,s.vidas),graos:s.graos,max:s.max,t:s.t,mortes:s.mortes,hits:s.hits,conts:s.conts})}catch(e){}};
 const VER=2,bandeirou=()=>{const s=S;if(SIM)return;try{const v={ord:1,fase:s.fase,parte:s.ph==5?'m':'',dif:s.dif,vidas:Math.max(1,s.vidas),graos:s.graos,max:s.max,t:s.t,mortes:s.mortes,hits:s.hits,conts:s.conts,ver:VER,snap:{...s,shots:[],fx:[],fala:null,resp:null,ver:null}};localStorage[CHV]=JSON.stringify(v)}catch(e){}};
 const apaga=()=>{if(!SIM)try{localStorage.removeItem(CHV)}catch(e){}};
