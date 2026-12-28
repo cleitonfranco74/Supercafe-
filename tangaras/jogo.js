@@ -21,6 +21,7 @@ const aperta = (q, v) => { if (v && !K[q] && q in novo) novo[q] = 1; K[q] = v; }
 addEventListener('keydown', e => {
   Som.liga(); const k = e.key.toLowerCase(); if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (modo === 'jogo') { if (k === 'p' || k === 'escape') { e.preventDefault(); return pausa(); } if (MAPA[k]) { e.preventDefault(); if (!e.repeat) aperta(MAPA[k], 1); } }
+  else if (modo === 'abre') { if (k === 'escape') capa(); }
   else if (k === 'escape') { if (!$('como').hidden) fechaAjuda(); else if (modo === 'pausa') retoma(); else if (modo === 'cena') acabaCena(); else if (modo === 'mapa') capa(); }
   else if (modo === 'mapa' && (k === 'arrowright' || k === 'arrowleft')) { const n = sel + (k === 'arrowright' ? 1 : -1); if (n >= 0 && n <= sv.max) { $('pontos').children[n].click(); $('ir').focus({ preventScroll: true }); } }
   else if (modo === 'pausa' && k === 'p') retoma();
@@ -40,7 +41,7 @@ for (const pad of document.querySelectorAll('.pad')) {
 }
 
 /* ---- telas ---- */
-const TELAS = ['capa', 'mapa', 'janta', 'cena', 'como', 'pausa', 'fim'];
+const TELAS = ['abre', 'capa', 'mapa', 'janta', 'cena', 'como', 'pausa', 'fim'];
 function mostra(m) { modo = m; for (const t of TELAS) $(t).hidden = t !== m; const j = m === 'jogo'; $('topo').hidden = !(j || m === 'pausa'); for (const p of ['pe', 'pd']) $(p).hidden = !j; solta(); }
 function pintaCapa() {
   $('jogar').textContent = sv.viu ? 'Continuar a aventura' : 'Jogar';
@@ -169,6 +170,52 @@ function desenhaJanta(d) {
   [['#27a19a', -1], ['#e5322d', 1]].forEach(([cor, l]) => { c.save(); c.translate(cx + l * 27 * z, y + 40); c.scale(z * .72, z * .72); tigela(c, q, cor, jt.pets.filter((_, i) => (i % 2 ? 1 : -1) === l)); c.restore(); });
   if (come) for (let i = 0; i < 6; i++) { const e = 1 - jt.b / .28; c.globalAlpha = 1 - e; elipse(c, cx + (i % 2 ? 1 : -1) * (27 + e * 20 + i * 3) * z, y + 10 - e * 40 - i * 6, 4, 3.4, '#a9632c'); } c.globalAlpha = 1;
 }
+/* ---- abertura: seis quadros de 2,4 s, dois compassos cada, no tempo da música ---- */
+let ab = -1; const QA = 2.4;
+function abertura() { ab = -1; w = null; mostra('abre'); $('inicioA').hidden = false; $('inicioA').focus({ preventScroll: true }); }
+$('inicioA').onclick = () => { Som.liga(); Som.para(); Som.toca('abertura'); ab = 0; $('inicioA').hidden = true; }; $('pulaA').onclick = capa;
+function letreiro(s, x, y, t, cor, larg) { c.font = `900 ${t}px Grandstander, sans-serif`; const m = c.measureText(s).width, L = larg || V.w - 40; if (m > L) { t *= L / m; c.font = `900 ${t}px Grandstander, sans-serif`; } c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = t * .24; c.strokeStyle = '#10204a'; c.strokeText(s, x, y); c.fillStyle = cor || '#fff'; c.fillText(s, x, y); c.textAlign = 'left'; }
+const mola = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(1 - k, 3) * Math.cos(k * 9); // entra com um pequeno ressalto
+const pousa = (x, y, s, f) => { c.save(); c.translate(x, y); c.scale(s, Math.abs(s)); f(); c.restore(); };
+function desenhaAbertura(d) {
+  if (ab >= 0) { ab += d; if (ab > QA * 6 + .9) return capa(); }
+  const q = ab < 0 ? 0 : Math.min(5, Math.floor(ab / QA)), u = ab < 0 ? .9 : ab - q * QA, y = V.h * .8, em = V.h > V.w, X = f => V.w * f, ent = (a, z) => mola((u - a) / (z || .5)), W = V.w, topo = V.h * (em ? .2 : .19), T1 = em ? 62 : 58;
+  const nome = (s, x, a, larg, cor) => { const k = ent(a); if (k > 0) letreiro(s, x, topo + (1 - k) * -140, T1, cor, larg); };
+  if (q === 0) { // o amanhecer e a dança
+    const P = palco('bosque'), s = Math.min(W / 330, V.h / 250); chaoCena(P, y);
+    for (let i = 0; i < 5; i++) { const b = Math.abs(Math.sin(tt * 5.2 + i * .7)), px = X(.5) + (i - 2) * 62 * s; pousa(px, y - b * 24 * s, s * .95, () => tangara(c, i, tt, 1)); }
+    for (let i = 0; i < 6; i++) { const a = tt * .8 + i * 1.047; pousa(X(.5) + Math.cos(a) * W * .3, y - 120 * s + Math.sin(a) * 26 * s, s * .8, () => { c.rotate(.3 + Math.sin(tt * 2 + i) * .2); pena(c, '#ffc62b', '#fff6cc', '#8a5a08'); }); }
+    if (ab >= 0) nome('Uma terra que dança...', X(.5), .25); else { letreiro('Terra dos Tangarás', X(.5), V.h * (em ? .17 : .2), em ? 70 : 76); }
+  } else if (q === 1) { // o Don leva as penas
+    const P = palco('castelo'), s = Math.min(W / 230, V.h / 250); chaoCena(P, y);
+    pousa(X(.5), y + 6 + (1 - ent(0, .6)) * 260 * s, s * 1.05, () => maumiau(c, tt, { dor: 0, braco: u > 1.3 ? 1 : 0 }));
+    for (let i = 0; i < 6; i++) { const k = Math.max(0, Math.min(1, (u - .4 - i * .13) / .8)), a = i * 1.047 + 4; if (k < 1) pousa(X(.5) + Math.cos(a) * W * .6 * (1 - k), y - 90 * s + Math.sin(a) * V.h * .55 * (1 - k), s * (.9 - k * .5), () => { c.rotate(k * 8 + i); pena(c, '#ffc62b', '#fff6cc', '#8a5a08'); }); }
+    nome('Um chefão que não foi convidado...', X(.5), .3);
+  } else if (q === 2) { // pai e filho em ação
+    cam0.x += d * 420; const P = palco('ladeira'), s = Math.min(W / 230, V.h / 185); chaoCena(P, y);
+    for (let i = 0; i < 2; i++) { const bx = W * 1.25 - ((u * .62 + i * .75) % 1.5) * W; pousa(bx, y - 20 * s, s * .85, () => { c.rotate(-tt * 9); barril(c, i); }); }
+    const pu = (a) => Math.max(0, Math.sin((u * 1.25 + a) * Math.PI)); for (const [k, fx2, a, z] of [['benidict', .3, .1, 1.05], ['simon', .68, .55, 1.15]]) { const h = pu(a); ator(k, X(fx2) - (1 - ent(0, .6)) * W * .8, y - h * 46 * s, s * z, { corre: h < .05 ? 1 : 0, fase: tt * 15, ar: h > .05 ? -.4 : 0, late: h > .7 }); }
+    nome('Benidict', X(em ? .27 : .29), .3, W * .42, '#ffcb2e'); nome('Simon', X(em ? .72 : .69), .6, W * .42, '#7fe0d8');
+  } else if (q === 3) { // os capangas, cada um em sua casa
+    const s = Math.min(W / 330, V.h / 190), meio = (f, tema, pinta) => { c.save(); c.beginPath(); if (f) { c.moveTo(X(.54), 0); c.lineTo(W, 0); c.lineTo(W, V.h); c.lineTo(X(.46), V.h); } else { c.moveTo(0, 0); c.lineTo(X(.54), 0); c.lineTo(X(.46), V.h); c.lineTo(0, V.h); } c.clip(); const P = palco(tema); chaoCena(P, y); pinta(); c.restore(); };
+    meio(0, 'franca', () => { const x = X(.25) - (1 - ent(0)) * W * .6; pousa(x + 20 * s, y, s * .62, () => louvre(c, 0, 0, 1, tt)); pousa(x, y + 8, s * 1.02, () => croissant(c, tt, { plano: u > 1.2 })); });
+    meio(1, 'vinicola', () => { const x = X(.75) + (1 - ent(.15)) * W * .6; for (const a of [-70, 60]) videira(c, x + a * s, y, s * .9); pousa(x, y + 8, -s * .82, () => nico(c, tt, {})); pizza(c, x - 66 * s, y - 24 * s + Math.sin(tt * 3) * 5, s * .75); });
+    c.beginPath(); c.moveTo(X(.54), 0); c.lineTo(X(.46), V.h); cheio(c, 0, '#10204a', 14); c.beginPath(); c.moveTo(X(.54), 0); c.lineTo(X(.46), V.h); cheio(c, 0, '#fff', 6);
+    nome('Croissant', X(.26), .3, W * .4); nome('Nico', X(.76), .55, W * .4);
+  } else if (q === 4) { // os amigos
+    const P = palco('pantanal'), s = Math.min(W / 330, V.h / 270); pousa(X(.8), y, s * .95, () => casaPaula(c, tt)); chaoCena(P, y);
+    pousa(X(.66) + (1 - ent(.2)) * W * .7, y + 4, s * 1.05, () => tiaPaula(c, tt, { feliz: u > 1.1 }));
+    const k = ent(0, 1); pousa(X(.26) - (1 - k) * W * .5, y - 26 * s - (1 - k) * V.h * .4 + Math.sin(tt * 2.4) * 8, s * 1.12, () => menino(c, tt, { pipa: 1, feliz: u > 1 }));
+    nome('Benício', X(.27), .35, W * .42, '#ffcb2e'); nome('Tia Paula', X(.72), .6, W * .42);
+  } else { // o título
+    const P = palco('ladeira'), s = Math.min(W / 230, V.h / 215); casa(c, X(.06), y + 4, s * .8); casa(c, X(.95), y + 4, s * .9); chaoCena(P, y);
+    ator('simon', X(.5) - 46 * s, y + 6 - Math.max(0, Math.sin(tt * 5)) * 10 * s, s * 1.15, { late: u > 1.6 }); ator('benidict', X(.5) + 46 * s, y + 6 - Math.max(0, Math.sin(tt * 5 + 2)) * 12 * s, -s * 1.05, { late: u > 1.8 });
+    const ls = em ? ['Terra dos', 'Tangarás'] : ['Terra dos Tangarás']; let n = 0; ls.forEach((l, j) => { let t = em ? 104 : 104; c.font = `900 ${t}px Grandstander, sans-serif`; const m = c.measureText(l).width; t = Math.min(t, t * (W - 50) / m); c.font = `900 ${t}px Grandstander, sans-serif`; let x = W / 2 - c.measureText(l).width / 2; for (const g of l) { const a = c.measureText(g).width, k = ent(.05 + n++ * .055, .5); if (k > 0 && g !== ' ') { const gy = V.h * (em ? .2 : .27) + j * t * .98 - (1 - k) * V.h * .5; letreiro(g, x + a / 2, gy + Math.sin(tt * 4 + n * .6) * 3, t, '#fff', 999); } x += a; } });
+    if (u > 1.25) for (let i = 0; i < 26; i++) { const k = (u - 1.25) * .8, a = i * 2.4; c.globalAlpha = Math.max(0, 1 - k * .8); pousa(W / 2 + Math.cos(a) * k * W * (.25 + i % 5 * .08), V.h * .3 + Math.sin(a) * k * V.h * .3 + k * k * 160, .55, () => { c.rotate(a + tt * 3); pena(c, i % 3 ? '#ffc62b' : '#2a8bf2', '#fff', '#10204a'); }); } c.globalAlpha = 1;
+  }
+  // íris entre os quadros
+  if (ab >= 0) { const R = Math.hypot(W, V.h) / 2, k = Math.min(q ? u / .3 : 1, q < 5 ? (QA - u) / .22 : (QA + .9 - u) / .25, 1); if (k < 1) { c.beginPath(); c.rect(-5, -5, W + 10, V.h + 10); c.arc(W / 2, V.h * .55, Math.max(0, k) * R * 1.1, 0, Math.PI * 2, true); cheio(c, '#10204a'); } }
+}
 /* ---- laço ---- */
 let ult = 0, acum = 0;
 function quadro(ts) {
@@ -180,11 +227,11 @@ function quadro(ts) {
     for (const q of fx) { q.v -= DT; q.x += q.vx * DT; q.y += q.vy * DT; if (q.k !== 'nu') q.vy += 700 * DT; q.a += DT * 5; } fx = fx.filter(q => q.v > 0);
     if (w.venceu > 2.4) { ganhou(); break; } } if (n >= 6) acum = 0; }
   c.setTransform(esc, 0, 0, esc, 0, 0); c.lineJoin = 'round';
-  if (w) { desenha(c, w, V, cam, fx); placar(); } else if (cena) desenhaCena(); else if (jt) desenhaJanta(d); else if (modo === 'mapa') desenhaMapaTela(d); else desenhaCapa();
+  if (modo === 'abre') desenhaAbertura(d); else if (w) { desenha(c, w, V, cam, fx); placar(); } else if (cena) desenhaCena(); else if (jt) desenhaJanta(d); else if (modo === 'mapa') desenhaMapaTela(d); else desenhaCapa();
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => w && !w.venceu ? { n: w.fixo.n, cp: w.cp } : {});
-const inicia = d => { capa(); if (d && d.n >= 0 && FASES[d.n]) { comeca(d.n, d.cp); pausa(); } requestAnimationFrame(quadro); };
+const inicia = d => { pintaCapa(); if (d && d.n >= 0 && FASES[d.n]) { capa(); comeca(d.n, d.cp); pausa(); } else if (calmo) capa(); else abertura(); requestAnimationFrame(quadro); };
 if (hot && hot.ready) hot.ready(inicia); else inicia((hot && hot.data) || {});
-window.__jogo = { abreMapa, sv, temas: Som.temas, get w() { return w; }, comeca, abreCena, cenaN(i) { cenaI = i; pintaCena(); }, camera, cam };
+window.__jogo = { set abre(t) { ab = t; }, get abre() { return ab; }, abreMapa, sv, temas: Som.temas, get w() { return w; }, comeca, abreCena, cenaN(i) { cenaI = i; pintaCena(); }, camera, cam };
 }

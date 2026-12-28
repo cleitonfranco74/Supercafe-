@@ -7,6 +7,8 @@ const Som = (() => {
      bal: suingue. bat: bumbo b, caixa c, chimbal h, um caractere por colcheia. */
   const MAIOR = [0, 2, 4, 5, 7, 9, 11], MENOR = [0, 2, 3, 5, 7, 8, 11];
   const M = {
+    abertura: { tom: 60, dur: .15, bal: .1, baixo: 'pula', bat: 'b.hcb.hc', onda: 'square', ac: [0, 3, 5, 2, 0, 3, 5, 1, 3, 4, 0, 0],
+      mel: ['4.4.4.7.', '7.9.a.9.', '9---7-5-', '6---4-2-', '4.42.4.7', 'a.9.7.5.', '9.9b.9.7', '8.8a.8.5', 'a-9-7-5-', 'b-a-8-6-', '4-7-9-b-', 'b---7-..'] },
     capa: { tom: 60, dur: .17, bal: .1, baixo: 'anda', bat: 'b.h.c.h.', onda: 'square', ac: [0, 3, 0, 4, 0, 3, 4, 0, 5, 2, 3, 0, 5, 3, 4, 4],
       mel: ['4--2-.4.', '5--3-.5.', '7-9-7-4.', '6---4-..', '4--2-.4.', '5--7-.9.', '8-6-8-a.', '7---..4.', '9-9-7-5.', '6-6-4-2.', '5-7-a-7.', '9---7-..', '9-9-b-9.', 'a-9-7-5.', '6-7-8-a.', 'b---8-..'] },
     ladeira: { tom: 60, dur: .15, bal: .16, baixo: 'pula', bat: 'b.hcb.ch', onda: 'square', ac: [0, 5, 3, 4, 0, 5, 3, 0, 3, 4, 2, 5, 3, 4, 0, 0],

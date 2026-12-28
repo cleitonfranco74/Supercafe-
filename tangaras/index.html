@@ -16,6 +16,7 @@ button:hover{background:#ffeeb0}button:focus-visible{outline:4px solid #fff;outl
 [hidden]{display:none!important}
 h1,h2{margin:0;font-weight:900;line-height:1}
 .tela{position:fixed;inset:0;overflow:auto;padding:16px}
+#abre{overflow:hidden}#pulaA{position:absolute;top:16px;right:16px}#inicioA{position:absolute;left:50%;bottom:max(7vh,20px);transform:translateX(-50%);font-size:25px;min-height:62px;min-width:220px}
 #capa{display:grid;grid-template-rows:auto 1fr auto;gap:8px}
 #capa h1{font-size:clamp(38px,9.5vw,78px);color:#fff;-webkit-text-stroke:9px var(--noite);paint-order:stroke fill;text-align:center;padding-top:6px}
 #capa section{grid-row:3;width:100%;max-width:600px;margin:auto;background:var(--papel);border:4px solid var(--noite);border-radius:22px;padding:14px}
@@ -44,7 +45,9 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-l
 </style></head><body>
 <canvas id="tela" aria-label="Terra dos Tangarás, jogo de plataforma"></canvas>
 
-<div id="capa" class="tela">
+<div id="abre" class="tela" hidden><button id="pulaA">Pular</button><button id="inicioA" class="forte">Começar</button></div>
+
+<div id="capa" class="tela" hidden>
   <h1>Terra dos Tangarás</h1>
   <section>
     <button id="jogar" class="forte">Jogar</button>
