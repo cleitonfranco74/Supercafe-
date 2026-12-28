@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<title>Terra dos Tangarás</title>
+<title>As Aventuras de Simon e Beni</title>
 <meta name="claude:search" content="Jogo de plataforma em português com dois shih tzus, pai e filho, que atravessam a Terra dos Tangarás e enfrentam um gato angorá chefão e seus capangas. São sete fases ilustradas, com barris, petshop, bosque, Pantanal, cachoeira, floresta e um castelo na Itália. Um mapa ilustrado liga as fases, e cada uma termina com um jantar na casa da Tia Paula. Joga-se no teclado ou com botões na tela, trocando de cachorro para usar cabeçada ou planar.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800;900&display=swap">
@@ -19,6 +19,7 @@ h1,h2{margin:0;font-weight:900;line-height:1}
 #abre{overflow:hidden}#pulaA{position:absolute;top:16px;right:16px}#inicioA{position:absolute;left:50%;bottom:max(7vh,20px);transform:translateX(-50%);font-size:25px;min-height:62px;min-width:220px}
 #capa{display:grid;grid-template-rows:auto 1fr auto;gap:8px}
 #capa h1{font-size:clamp(38px,9.5vw,78px);color:#fff;-webkit-text-stroke:9px var(--noite);paint-order:stroke fill;text-align:center;padding-top:6px}
+#capa h1 small,#capa h1 em{display:block;font-style:normal;font-size:.55em}#capa h1 em{font-size:.38em;-webkit-text-stroke-width:6px;margin-top:.25em}#capa h1{color:var(--sol)}#capa h1 small,#capa h1 em{color:#fff}
 #capa section{grid-row:3;width:100%;max-width:600px;margin:auto;background:var(--papel);border:4px solid var(--noite);border-radius:22px;padding:14px}
 #jogar{width:100%;font-size:25px;min-height:58px}
 #jogar{margin-bottom:12px}
@@ -48,7 +49,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-l
 <div id="abre" class="tela" hidden><button id="pulaA">Pular</button><button id="inicioA" class="forte">Começar</button></div>
 
 <div id="capa" class="tela" hidden>
-  <h1>Terra dos Tangarás</h1>
+  <h1><small>As Aventuras de</small> Simon e Beni <em>na Terra dos Tangarás</em></h1>
   <section>
     <button id="jogar" class="forte">Jogar</button>
     <div class="lin"><button id="nivel"></button><button id="ajuda">Como jogar</button><button id="hist">História</button><button id="quem">Quem é quem</button></div>
@@ -70,7 +71,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-l
   <p><b>Simon</b>, o pai, resolve com a cabeça: segure o pulo para planar com as orelhas e use o latido de mestre para fazer os bichos dormirem.</p>
   <p><b>Benidict</b>, o filho, resolve com a testa: aperte o pulo de novo no ar e segure para voar girando a cauda. A cabeçada quebra caixas, barris e tudo o que ousar encará-lo.</p>
   <dl><dt>Setas ou A e D</dt><dd>andar e, sem parar, correr</dd><dt>Espaço ou ↑</dt><dd>pular, planar e voar</dd><dt>S ou ↓</dt><dd>rolar em movimento; parado, sentar e recuperar uma vida</dd><dt>X ou J</dt><dd>latido ou cabeçada</dd><dt>C ou K</dt><dd>trocar de cachorro, em qualquer momento</dd><dt>P</dt><dd>pausar</dd></dl>
-  <p>Se eles rosnarem, há perigo por perto. Quando restar uma só vida, o Benício vem ajudar. No celular, use os botões da tela. Bata com a cabeça por baixo das caixas com patinha para ganhar ossinhos. Junte petiscos para o jantar na casa da Tia Paula. Nas seis primeiras fases há três penas azuis escondidas.</p>
+  <p>Se eles rosnarem, há perigo por perto. Quando restar uma só vida, o Benício vem ajudar. No celular, use os botões da tela. Bata com a cabeça por baixo das caixas com patinha para ganhar ossinhos. O saco de ração enche todas as vidas. Junte petiscos para o jantar na casa da Tia Paula. Nas seis primeiras fases há três penas azuis escondidas.</p>
   <button id="fecha" class="forte">Entendi</button>
 </div></div>
 

@@ -170,8 +170,11 @@ const FASES = [
   } }
 ];
 
+// a ração entra pela posição final, na segunda e na última parte de cada fase
+const RACAO = [[[64, 5], [109, 4]], [[56, 2], [119, 3]], [[48, 1], [95, 2]], [[67, 1], [119, 2], [158, 1]], [[20, 38.6]], [[54, 3], [103, 2], [143, 3]], [[23, 1]]];
 function criaMundo(n, facil, ponto) {
   const F = FASES[n], b = construtor(); F.faz(b);
+  for (const [x, h] of RACAO[n]) b.L.it.push({ k: 'racao', x: (x + .5) * T, y: -(h + .55) * T });
   const L = b.L, w = { fixo: { n, F, L, cxs: L.sol.filter(s => s.cx), maxHp: facil ? 5 : 3, facil } };
   w.t = 0; w.tick = 0; w.ossos = 0; w.penas = [0, 0, 0]; w.quedas = 0; w.cp = -1; w.venceu = 0; w.tr = 0;
   w.quebra = {}; w.usou = {}; w.pego = {}; w.bar = []; w.ev = [];
@@ -330,8 +333,8 @@ function passo(w, e) {
     const q = L.it[i]; if (w.pego[i]) continue; const dx = q.x - p.x, dy = q.y - (p.y - 22);
     if (q.k === 'mola') { if (Math.abs(dx) < 34 && p.vy > 0 && p.y > q.y - 26 && y0 <= q.y - 10) { p.vy = -1130; p.on = 0; p.ar = 1; p.sobe = 0; p.dash = 0; w.mola[i] = w.t; w.ev.push('mola'); } else if (Math.abs(dx) < 26 && p.on && Math.abs(p.y - q.y) < 4 && p.dash <= 0) { p.vy = -1130; p.on = 0; p.sobe = 0; w.mola[i] = w.t; w.ev.push('mola'); } continue; }
     if (Math.abs(dx) < (q.k === 'fim' ? 44 : 34) && Math.abs(dy) < (q.k === 'fim' ? 80 : 38)) {
-      if (q.k === 'vida' && p.hp >= w.fixo.maxHp) continue;
-      w.pego[i] = w.t; if (q.k === 'osso') { w.ossos++; w.ev.push('osso'); } else if (q.k === 'pena') { w.penas[q.i] = 1; w.ev.push('pena'); } else if (q.k === 'pet') { w.pet++; w.ev.push('pet'); } else if (q.k === 'vida') { p.hp++; w.ev.push('vida'); } else { w.venceu = DT; p.vx = 0; w.ev.push('fim'); }
+      if ((q.k === 'vida' || q.k === 'racao') && p.hp >= w.fixo.maxHp) continue;
+      w.pego[i] = w.t; if (q.k === 'osso') { w.ossos++; w.ev.push('osso'); } else if (q.k === 'pena') { w.penas[q.i] = 1; w.ev.push('pena'); } else if (q.k === 'pet') { w.pet++; w.ev.push('pet'); } else if (q.k === 'racao') { p.hp = w.fixo.maxHp; p.voo = 1.1; w.ev.push('racao'); } else if (q.k === 'vida') { p.hp++; w.ev.push('vida'); } else { w.venceu = DT; p.vx = 0; w.ev.push('fim'); }
     }
   }
   for (let i = 0; i < L.cp.length; i++) if (i > w.cp && Math.abs(L.cp[i].x - p.x) < 40 && Math.abs(L.cp[i].y - p.y) < 70) { w.cp = i; p.hp = Math.min(w.fixo.maxHp, p.hp + 1); w.ev.push('cp'); }
