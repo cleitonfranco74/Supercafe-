@@ -25,7 +25,7 @@ function laco(c, x, y, s, k) { // lacinho de Natal
 function fios(c, l, cor, esp) { c.beginPath(); for (const [x, y, h, a] of l) { const k = h * .3; c.moveTo(x, y); c.bezierCurveTo(x + a * .3 + k, y + h * .3, x + a * .6 - k, y + h * .6, x + a, y + h); } c.lineCap = 'round'; cheio(c, 0, cor, esp || 1.1); }
 /* cachorro olhando para a direita, patas em y=0, uns 68 de altura. Tudo é vetor, montado em partes que giram
    em suas juntas: cauda, quatro patas, tronco, cabeça e orelhas.
-   o: {fase, corre 0..1, ar -1..1, plana, dash, pisca, late, senta, rosna, rola, voa, t} */
+   o: {fase, corre 0..1, ar -1..1, plana, dash, pisca, late, senta, rosna, rola, voa, feliz, fala, t} */
 function cao(c, k, o) {
   const P = PELAGEM[k], sim = k === 'simon', r = o.fase || 0, m = o.corre || 0, ar = o.ar || 0, t = o.t || 0, L = P.linha, no = Math.abs(ar);
   const pulo = Math.max(0, sen(r + .6)) * 5 * m, resp = sen(t * 3) * .6 * (1 - m);
@@ -34,7 +34,7 @@ function cao(c, k, o) {
   if (!o.cabeca) {
     if (m) { c.translate(0, -22); c.rotate(sen(r) * .06 * m); c.translate(0, 22); } // o tronco embala no galope
     // cauda de pluma, enrolada sobre as costas
-    const ab = sen(t * (m ? 15 : 7)) * .17, pluma = () => {
+    const ab = sen(t * (o.feliz ? 20 : m ? 15 : 9)) * (o.feliz ? .3 : .19), pluma = () => {
       forma(c, [3, 5, -12, 3, -15, -7, -21, -8, -21, -14, -16, -15, -18, -21, -24, -25, -21, -30, -15, -28, -15, -33, -16, -41, -10, -42, -8, -37, -4, -39, -1, -46, 5, -43, 3, -37, 7, -36, 15, -39, 17, -33, 11, -30, 10, -27, 15, -24, 14, -19, 8, -20, 6, -17, 11, -11, 9, -5, 9, 2, 3, 5], P.rabo, L);
       if (sim) forma(c, [3, 3, -12, 0, -15, -13, -18, -19, -11, -21, -8, -12, -3, -10, 0, -4, 3, 3], P.manta); else forma(c, [3, 3, -12, 0, -15, -13, -17, -19, -11, -20, -8, -12, -3, -10, 0, -4, 3, 3], '#f0cf9a');
       fios(c, [[-8, -31, 13, -4], [-1, -35, 14, -5], [4, -30, 9, -3]], P.risco);
@@ -75,23 +75,29 @@ function cao(c, k, o) {
   else { forma(c, [-10, 11, 5, 19, 19, 11, 15, 26, 5, 34, -5, 26, -10, 11], '#e2262c', '#7c0f14', 1.3); c.beginPath(); c.moveTo(15.5, 18); c.quadraticCurveTo(12, 27, 5, 32.5); cheio(c, 0, '#ffd34a', 2.2); c.beginPath(); c.moveTo(-6, 16); c.quadraticCurveTo(4, 21, 13, 16); cheio(c, 0, '#a8161c', 1.2); for (const [x, y] of [[0, 21.5], [6, 25], [9, 20.5]]) elipse(c, x, y, 1.1, 1.1, '#ffe9a0'); }
   pelo(c, 2.4, -3, 19.5, 17.5, 17, .16, P.cabeca, L);
   // barba farta, com pontas
-  const fala = o.late ? 3.5 : 0; forma(c, [-9, 3, -13, 9, -9, 13, -10, 18 + fala, -4, 17 + fala, -2, 22 + fala, 2, 18.5 + fala, 5, 24 + fala, 8, 18.5 + fala, 13, 22 + fala, 14, 16.5 + fala, 20, 17 + fala, 18.5, 12, 23, 8, 18.5, 3, 5, -5, -9, 3], P.barba, L); fios(c, [[-5, 11, 6, 0], [1, 14, 5 + fala, 0], [9, 14, 5 + fala, 0], [14.5, 11, 6, 0]], P.barba2);
+  // boca: aberta no latido e na alegria, mexendo na fala, e no resto do tempo ofegando de contente
+  const bravo = !o.feliz && (o.rosna || o.dash), boca = o.late ? 1 : o.fala ? .25 + .7 * Math.abs(sen(t * 11)) : o.feliz ? .75 + .2 * sen(t * 12) : .34 + .26 * sen(t * 6.5 + (sim ? 0 : 1.6)), fala = bravo && !o.late ? 0 : boca * 4; forma(c, [-9, 3, -13, 9, -9, 13, -10, 18 + fala, -4, 17 + fala, -2, 22 + fala, 2, 18.5 + fala, 5, 24 + fala, 8, 18.5 + fala, 13, 22 + fala, 14, 16.5 + fala, 20, 17 + fala, 18.5, 12, 23, 8, 18.5, 3, 5, -5, -9, 3], P.barba, L); fios(c, [[-5, 11, 6, 0], [1, 14, 5 + fala, 0], [9, 14, 5 + fala, 0], [14.5, 11, 6, 0]], P.barba2);
   // olhos
   for (const [x, z] of [[-4.6, 1], [13.2, .94]]) {
     elipse(c, x, -1.2, 7 * z, 6.8, sim ? '#4d4958' : '#e6c08c', 0, x < 0 ? .2 : -.2);
+    if (o.feliz) { c.beginPath(); c.arc(x, 1.4, 4.6 * z, Math.PI * 1.1, Math.PI * 1.9); c.lineCap = 'round'; cheio(c, 0, sim ? '#fff6ea' : '#3a2010', 2.5); continue; } // olhos sorrindo
     if (o.pisca) { c.beginPath(); c.arc(x, -2.6, 3.9, .25, 2.89); cheio(c, 0, sim ? '#d6cfe0' : '#3a2415', 2); continue; }
 // branco em volta, íris (caramelo no Beni, escura no Simon) e pupila preta bem no centro
     elipse(c, x, -1.4, 5.7 * z, 5.6, '#fffdf8', '#15100e'); elipse(c, x, -1.2, 3.7 * z, 3.9, P.iris); elipse(c, x, -1.2, (sim ? 2.9 : 2.3) * z, sim ? 3.1 : 2.6, '#060404');
   }
-  if (!o.pisca) for (const [x, l] of [[-4.6, 1], [13.2, -1]]) {
-    if (sim) { c.beginPath(); c.ellipse(x, -1.8, 5.8, 6, 0, Math.PI * 1.14, Math.PI * 1.86); c.closePath(); cheio(c, '#6a6577'); c.beginPath(); c.moveTo(x - 5.4, -4.2); c.lineTo(x + 5.4, -4.2); cheio(c, 0, '#1a1820', 1.4); } // pálpebra de quem já viu tudo
+  if (!o.pisca && !o.feliz) for (const [x, l] of [[-4.6, 1], [13.2, -1]]) {
+    if (sim) { c.beginPath(); c.ellipse(x, -1.8, 5.8, 6, 0, Math.PI * (bravo ? 1.1 : 1.22), Math.PI * (bravo ? 1.9 : 1.78)); c.closePath(); cheio(c, '#6a6577'); const yp = bravo ? -3.7 : -5.5, xp = bravo ? 5.5 : 4.4; c.beginPath(); c.moveTo(x - xp, yp); c.lineTo(x + xp, yp); cheio(c, 0, '#1a1820', 1.4); } // pálpebra de quem já viu tudo
+    else if (!bravo) { c.beginPath(); const e = l > 0 ? -1.6 : 0; c.moveTo(x - 5, -8.6 + e); c.quadraticCurveTo(x, -12 + e, x + 5, -8.4 + e); c.lineCap = 'round'; cheio(c, 0, '#9a6430', 2.3); } // sobrancelha alegre, uma mais alta, de quem vai aprontar
     else { c.beginPath(); c.moveTo(x - 5.5 * l, -9.4); c.quadraticCurveTo(x, -9, x + 5 * l, -5.4); cheio(c, 0, '#9a6430', 2.6); } // sobrancelha de encrenqueiro
   }
-  if (!o.pisca) for (const x of [-4.6, 13.2]) elipse(c, x + 1, -2.2, .7, .7, '#fff');
-  // boca e língua
-  if (o.rosna && !o.late) { c.beginPath(); c.roundRect(-2.5, 9, 15.5, 6.6, 3); cheio(c, '#7a1c24', L, 1); c.fillStyle = '#fff'; c.beginPath(); for (let i = 0; i < 4; i++) { c.moveTo(-1.6 + i * 3.6, 9.4); c.lineTo(.1 + i * 3.6, 12.8); c.lineTo(1.8 + i * 3.6, 9.4); } c.fill(); }
-  else if (o.late) { forma(c, [-2, 8, -2, 22, 5, 22, 12, 22, 12, 8], '#7a1c24', L, 1.1); elipse(c, 5, 17.4, 4.2, 3.4, '#ff8d99'); c.fillStyle = '#fff'; c.beginPath(); for (const x of [0, 8]) { c.moveTo(x, 10); c.lineTo(x + 1.1, 13); c.lineTo(x + 2.2, 10); } c.fill(); }
-  else { const w = m ? sen(r * 2) * 1.2 : 0; forma(c, [-3.4, 9, -2, 16.4, 5, 16.4, 12, 16.4, 13.4, 9], '#6d1a22', L, 1); if (sim) forma(c, [1.4, 12, 1.6, 18, 5.4, 18, 9, 18, 9, 12], '#ff8a97', '#b34655', .9); else { forma(c, [2, 11, 1.4 + w, 21.4, 6.4 + w, 21.4, 11.4 + w, 21, 10.4, 11], '#ff8a97', '#b34655', 1); c.beginPath(); c.moveTo(6.2, 13); c.lineTo(6.5 + w * .7, 18); cheio(c, 0, '#d65f70', 1); } }
+  if (!o.pisca && !o.feliz) for (const x of [-4.6, 13.2]) elipse(c, x + 1, -2.2, .7, .7, '#fff');
+  // bochechas coradas, boca sorridente e língua que acompanha a respiração
+  if (!bravo) for (const x of [-8.5, 17.6]) elipse(c, x, 4.6, 4, 2.7, o.feliz ? '#ff7f8ca0' : '#ff8f9a66');
+  if (bravo && !o.late) { c.beginPath(); c.roundRect(-2.5, 9, 15.5, 6.6, 3); cheio(c, '#7a1c24', L, 1); c.fillStyle = '#fff'; c.beginPath(); for (let i = 0; i < 4; i++) { c.moveTo(-1.6 + i * 3.6, 9.4); c.lineTo(.1 + i * 3.6, 12.8); c.lineTo(1.8 + i * 3.6, 9.4); } c.fill(); }
+  else { const b = 15.5 + boca * 8, w = sen(t * 5 + (sim ? 0 : 2)) * .7 + (m ? sen(r * 2) * 1.2 : 0), l = o.fala || o.late ? b - 1.2 : b + (sim ? .6 : 3);
+    forma(c, [-5.6, 7.6, -5.4, b - 1, 1, b, 5, b + .8, 9, b, 15.6, b - 1, 15.8, 7.6], '#6d1a22', L, 1.1);
+    if (boca > .5) { c.fillStyle = '#fff'; c.beginPath(); for (const x of [-1, 9]) { c.moveTo(x, 10.6); c.lineTo(x + 1.1, 13.6); c.lineTo(x + 2.2, 10.6); } c.fill(); }
+    forma(c, [.8, Math.min(12, l - 3), .2 + w, l, 5.3 + w, l + .4, 10.6 + w, l, 9.8, Math.min(12, l - 3)], '#ff8a97', '#b34655', .9); c.beginPath(); c.moveTo(5.3, 13); c.lineTo(5.4 + w * .7, l - 2); cheio(c, 0, '#d65f70', 1); }
   // bigodes fofos e nariz
   pelo(c, -.6, 6.4, 8, 5.8, 10, .24, P.focinho); pelo(c, 10.8, 6.4, 7.6, 5.7, 10, .24, P.focinho); fios(c, [[-5, 5, 5, -2], [-2, 7, 4, -1], [12.4, 7, 4, 1], [15.4, 5, 5, 2]], P.risco, 1); for (const [x, y] of [[-2, 5.4], [-4.4, 6.8], [12, 5.4], [14.4, 6.8]]) elipse(c, x, y, .55, .55, P.barba2);
   c.beginPath(); c.moveTo(5.2, 6); c.lineTo(5.2, 9.2); cheio(c, 0, '#3a2a26', 1.1); forma(c, [.2, 1.4, 1, -2.2, 5.2, -2.2, 9.4, -2.2, 10.2, 1.4, 9.6, 5.8, 5.2, 6.6, .8, 5.8, .2, 1.4], '#16110f'); elipse(c, 3.6, .2, 2, 1, '#ffffff99', 0, -.2); elipse(c, 3.2, 3.6, 1, .8, '#000'); elipse(c, 7.4, 3.6, 1, .8, '#000');
@@ -554,10 +560,10 @@ function desenha(c, w, V, cam, fx) {
   // companheiro e herói
   const outro = p.who === 'simon' ? 'benidict' : 'simon', R = w.rastro[Math.min(21, 15)], R2 = w.rastro[19], cor = Math.hypot(R.x - R2.x, R.y - R2.y) > 2 && w.para < 2;
   const bicha = (k, x, y, f, o) => { c.save(); c.translate(x, y); if (o.on) { c.globalAlpha = .22; elipse(c, 0, 1, 26, 4, '#000'); c.globalAlpha = 1; } if (F.escuro) { c.shadowColor = '#bfe6ff'; c.shadowBlur = 0; } const z = k === 'simon' ? 1.04 : .92; c.scale(f * z, z); cao(c, k, o); c.restore(); };
-  if (w.venceu) { const k = Math.abs(sen(w.venceu * 6)); bicha(outro, p.x - 46, p.y - (1 - k) * 26 * Math.min(1, w.venceu), 1, { t, late: k > .7, on: 1 }); bicha(p.who, p.x, p.y - k * 30, 1, { t, late: k < .3, on: 1 }); }
+  if (w.venceu) { const k = Math.abs(sen(w.venceu * 6)); bicha(outro, p.x - 46, p.y - (1 - k) * 26 * Math.min(1, w.venceu), 1, { t, feliz: 1, late: k > .7, on: 1 }); bicha(p.who, p.x, p.y - k * 30, 1, { t, feliz: 1, late: k < .3, on: 1 }); }
   else {
-    bicha(outro, R.x, R.y, R.f, { t: t + 1, fase: p.anda - 1.2, corre: cor && R.on ? 1 : 0, ar: R.on ? 0 : Math.max(-1, Math.min(1, R.vy / 500)), on: R.on, senta: R.on && w.para > 90, rosna: p.rosna, voa: outro === 'benidict' && !R.on && R.vy < -40 && p.who === 'simon' && p.pl, pisca: (t + 1.3) % 3.4 < .12, plana: outro === 'simon' && !R.on && R.vy > 0 });
-    if (!(p.inv > 0 && sen(t * 40) > .2)) bicha(p.who, p.x, p.y, p.f, { t, fase: p.anda, corre: p.on ? Math.min(1, Math.abs(p.vx) / 200) : 0, ar: p.on ? 0 : Math.max(-1, Math.min(1, p.vy / 500)), plana: p.pl, dash: p.dash > 0, voa: p.voa, rola: p.rola > 0 ? (.5 - p.rola) / .5 * TAU : 0, senta: p.on && (p.senta > 0 || w.para > 260), rosna: p.rosna, on: p.on, late: p.lat > 0, pisca: t % 3.1 < .12 });
+    bicha(outro, R.x, R.y, R.f, { t: t + 1, fase: p.anda - 1.2, corre: cor && R.on ? 1 : 0, ar: R.on ? 0 : Math.max(-1, Math.min(1, R.vy / 500)), on: R.on, feliz: p.al > 0, fala: w.fala === outro, late: p.lat > 0 && outro === 'benidict', senta: R.on && w.para > 90, rosna: p.rosna, voa: outro === 'benidict' && !R.on && R.vy < -40 && p.who === 'simon' && p.pl, pisca: (t + 1.3) % 3.4 < .12, plana: outro === 'simon' && !R.on && R.vy > 0 });
+    if (!(p.inv > 0 && sen(t * 40) > .2)) bicha(p.who, p.x, p.y, p.f, { t, fase: p.anda, corre: p.on ? Math.min(1, Math.abs(p.vx) / 200) : 0, ar: p.on ? 0 : Math.max(-1, Math.min(1, p.vy / 500)), plana: p.pl, dash: p.dash > 0, voa: p.voa, rola: p.rola > 0 ? (.5 - p.rola) / .5 * TAU : 0, senta: p.on && (p.senta > 0 || w.para > 260), rosna: p.rosna, on: p.on, late: p.lat > 0 || (p.dash > 0 && p.who === 'benidict'), feliz: p.al > 0, fala: w.fala === p.who, pisca: t % 3.1 < .12 });
     if (p.rosna && p.lat <= 0) { c.font = '900 17px Grandstander, sans-serif'; c.lineWidth = 4; c.strokeStyle = '#10204a'; c.fillStyle = '#ffcb2e'; const X = p.x + p.f * 26 + sen(t * 50) * 1.5, Y = p.y - 66; c.textAlign = 'center'; c.strokeText('grrr', X, Y); c.fillText('grrr', X, Y); c.textAlign = 'left'; }
     if (p.who === 'benidict' && !p.on && p.voo < 1.1) { c.beginPath(); c.arc(p.x, p.y - 86, 10, 0, TAU); cheio(c, '#10204a99'); c.beginPath(); c.moveTo(p.x, p.y - 86); c.arc(p.x, p.y - 86, 8, -1.571, -1.571 + TAU * Math.max(0, p.voo) / 1.1); c.closePath(); cheio(c, p.voo > .35 ? '#8fdcf2' : '#ff6f59'); }
     if (p.senta > .3) { c.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { const k = (t * .7 + i / 3) % 1; c.globalAlpha = 1 - k; elipse(c, p.x + 20 + i * 5, p.y - 60 - k * 26, 3 + k * 3, 3 + k * 3, '#ffb3c8'); } c.globalAlpha = 1; }

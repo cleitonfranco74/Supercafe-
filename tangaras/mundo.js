@@ -181,7 +181,7 @@ function criaMundo(n, facil, ponto) {
   w.mov = L.mov.map(m => ({ x: m.x0, y: m.y0, c: -1, on: 1 }));
   w.en = L.en.map(e => ({ x: e.x0, y: e.y0, d: 1, son: 0, morto: 0, vy: 0 }));
   w.mola = L.it.map(() => 0);
-  w.p = { x: 3 * T, y: L.sol[0].y - (F.chefe ? 0 : 0), vx: 0, vy: 0, f: 1, on: 1, who: 'simon', coy: 0, buf: 0, dash: 0, cd: 0, ar: 1, inv: 0, hp: w.fixo.maxHp, pl: 0, lat: 0, anda: 0, m: -1, kj: 0, rola: 0, senta: 0, corr: 0, voo: 0, voa: 0, rosna: 0, desc: 0, esc: 0 };
+  w.p = { x: 3 * T, y: L.sol[0].y - (F.chefe ? 0 : 0), vx: 0, vy: 0, f: 1, on: 1, who: 'simon', coy: 0, buf: 0, dash: 0, cd: 0, ar: 1, inv: 0, hp: w.fixo.maxHp, pl: 0, lat: 0, anda: 0, m: -1, kj: 0, rola: 0, senta: 0, corr: 0, voo: 0, voa: 0, rosna: 0, desc: 0, esc: 0, al: 0 };
   w.ben = { t: 0, x: 0, y: 0, f: 1, de: 0, prox: 0, vezes: 0, q: 0 }; // Benício
   for (const q of L.it) if (q.k === 'fim') L.deco.push({ t: 'paula', x: q.x - 190, y: q.y + 1.7 * T, s: 1 });
   w.pet = 0; w.fixo.pets = L.it.filter(q => q.k === 'pet').length;
@@ -210,6 +210,7 @@ function benicio(w) {
   if (b.t > 6) { b.t = 0; b.prox = w.t + 35; }
 }
 
+const FESTA = { osso: .35, surpresa: .6, pet: 1.1, vida: 1.2, racao: 1.6, pena: 1.6, cp: 1.2, benajuda: 1.6, capfim: 2, miau: 1 };
 const capNovo = C => ({ x: C.b - 2.4 * T, y: C.y, hp: 3, st: 'espera', t: 0, d: -1, n: 0, pulo: 0 });
 
 function poeMov(w, i) {
@@ -273,7 +274,7 @@ function passo(w, e) {
   const L = w.fixo.L, F = w.fixo.F, p = w.p, H = 42, W = 16;
   w.ev.length = 0; w.t += DT; w.tick++; if (w.tr > 0) w.tr -= DT;
   if (w.venceu) { w.venceu += DT; e = {}; }
-  for (const c of ['coy', 'buf', 'cd', 'inv', 'lat', 'kj', 'esc']) if (p[c] > 0) p[c] -= DT;
+  for (const c of ['coy', 'buf', 'cd', 'inv', 'lat', 'kj', 'esc', 'al']) if (p[c] > 0) p[c] -= DT;
   // plataformas que andam levam quem está em cima
   for (let i = 0; i < L.mov.length; i++) { const s = w.mov[i], ox = s.x, oy = s.y; poeMov(w, i); if (p.m === i && p.on) { if (!s.on || Math.abs(s.y - oy) > 40) { p.on = 0; p.m = -1; } else { p.x += s.x - ox; p.y = s.y; } } }
   if (e.troca) { p.who = p.who === 'simon' ? 'benidict' : 'simon'; p.dash = 0; w.ev.push('troca'); }
@@ -380,6 +381,7 @@ function passo(w, e) {
   benicio(w);
   // o companheiro segue o rastro
   const r0 = w.rastro[0]; if (Math.abs(r0.x - p.x) + Math.abs(r0.y - p.y) > .6) { const u = w.rastro.pop(); u.x = p.x; u.y = p.y; u.f = p.f; u.on = p.on; u.vy = p.vy; w.rastro.unshift(u); w.para = 0; } else w.para = (w.para || 0) + 1;
+  for (const e of w.ev) if (FESTA[e]) p.al = Math.max(p.al, FESTA[e]); else if (e === 'dor') p.al = 0; // alegria: segundos de sorriso
   if (p.on && Math.abs(p.vx) > 20) p.anda += Math.abs(p.vx) * DT / 15;
 }
 if (typeof module !== 'undefined') module.exports = { T, DT, FASES, criaMundo, passo };
