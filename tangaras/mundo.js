@@ -48,7 +48,7 @@ const FASES = [
 { nome: 'Ladeira dos Barris', tema: 'ladeira', larg: 139, dica: 'Pule os barris e suba até o alto da aldeia',
   faz(b) {
     b.g(0, 18, 1); b.g(18, 10, 2); b.g(28, 10, 3); b.g(41, 12, 3); b.g(53, 8, 4); b.g(61, 15, 5);
-    b.npc(5, 1, 'Vó Jatobá', 'Bem-vindos à Terra dos Tangarás! O Gato Mau-Miau levou nossas seis penas douradas. A primeira está no alto da ladeira.');
+    b.npc(5, 1, 'Vó Jatobá', 'Bem-vindos à Terra dos Tangarás! O Gato Mau-Miau levou nossas sete penas douradas. A primeira está no alto da ladeira.');
     b.o(9, 1, 4); b.npc(14, 1, 'Pequi', 'Lá vêm os barris! Pule sobre eles ou caia bem em cima para quebrá-los.');
     b.pet(16, 1, 'biscoito'); b.pet(35, 3, 'bife'); b.pet(58, 4, 'cenoura'); b.pet(97, 3, 'melancia'); b.pet(117, 5, 'queijo');
     b.o(20, 2, 3, 1); b.caixa(4.6, 21); b.caixa(5.6, 45, 46); b.caixa(5.6, 94, 95); b.p(24, 3, 4.6); b.o(24, 4.6, 3); b.p(30, 3, 5.4); b.p(34, 2.5, 7.6); b.f(34.7, 7.6);
@@ -163,6 +163,24 @@ const FASES = [
     for (let i = 0; i < 36; i++) b.d('luz', 6 + i * 4.2, 3.5 + (i * 7 % 5) * .8, 1);
     b.fala(8, null, ['b', 'Eu não estou com medo do escuro. Quem está é você!'], ['s', 'Claro, filho. Fique perto de mim mesmo assim.']); b.fala(44, null, ['b', 'Esses vaga-lumes estão piscando para mim.'], ['s', 'Estão mostrando o caminho. Vá atrás deles.']); b.fala(98, null, ['s', 'Silêncio. Há alguém grande lá na frente.'], ['b', 'Maior do que a minha coragem? Duvido!']); b.fala(122, null, ['b', 'Senti cheiro de gato. É agora!'], ['s', 'É agora. E é com estratégia.']);
   } },
+{ nome: 'Oficina do Pavan', tema: 'franca', larg: 182, dica: 'Suba nos elevadores e pule os pneus',
+  faz(b) {
+    b.g(0, 22, 1); b.npc(5, 1, 'Ingá', 'Vim escondido na mala da Tia Paula! Bem-vindos à França. A oficina do Pavan fica no fim desta rua.');
+    b.pet(20, 1, 'queijo'); b.pet(48.5, 3, 'biscoito'); b.pet(85, 3, 'cenoura'); b.pet(108, 3, 'bife'); b.pet(146, 3, 'melancia');
+    b.o(9, 1, 4); b.caixa(4.6, 12, 13); b.e('rua', 16.5, 1, 1.8);
+    b.lin(23.6, 1.4, 3, 0, 3, 4, 0, 'elevador'); b.o(24, 5.4, 2); b.g(28, 11.5, 4); b.cp(29, 4); b.sabao(31, 5, 4); b.e('rua', 35, 4, 1.6);
+    b.p(40.2, 2.4, 4.6); b.o(40.4, 4.6, 2); b.g(43.5, 19, 3); b.cp(44.5, 3); b.o(46, 3, 3, 1); b.p(48, 3, 5.6); b.p(52, 2.5, 7.8); b.f(52.7, 7.8);
+    b.tonel(56, 3, 2.1, 12); b.k(58.5, 3, 5); b.cp(60.5, 3);
+    b.bal(68, 9, 5, 2.4, 3.8); b.bal(74, 9, 5, 2.4, 3.8, .5); b.o(67.4, 4.8, 2); b.o(73.4, 4.8, 2);
+    b.g(78, 12, 3); b.cp(79, 3); b.caixa(5.6, 82, 83); b.e('rua', 84, 3, 1.8); b.v(88, 3);
+    b.o(90.6, 4.4, 7, 1); b.g(98, 13.4, 3); b.cp(99, 3); b.p(100.6, 2, 5.6); b.p(103.6, 2, 7.8); b.f(104.1, 7.8); b.e('rua', 107, 3, 1.8);
+    b.lin(113, 2.4, 3, 0, 3.6, 4, 0, 'elevador'); b.lin(118, 3.4, 3, 0, 3.6, 4, .5, 'elevador'); b.o(113.4, 7.4, 2); b.f(119, 8.8);
+    b.g(122.4, 11, 6); b.cp(123.5, 6); b.e('rua', 128.5, 6, 1.8); b.o(126, 6, 4, 1);
+    b.g(133.4, 52, 3); b.sabao(136.5, 7, 3); b.caixa(5.6, 138, 139); b.e('rua', 142, 3, 1.6); b.cp(149.5, 3); b.v(151, 3);
+    b.d('oficina', 163, 3, 1.75); b.cap('croissant', 155, 16, 3, ['c', 'Bem-vindos à minha oficina. Daqui, vocês só saem de guincho!'], ['b', 'Eu desmonto você em dois minutos!'], ['s', 'Pule os pneus que rolarem, filho. E espere ele dar ordens.']); b.L.cap.dur = 1;
+    b.fim(178.6, 3); for (const x of [7.5, 31, 62, 80.5, 109, 125, 135]) b.d('poste', x, x < 22 ? 1 : x < 40 ? 4 : x > 122 && x < 133 ? 6 : 3, 1); for (const [x, h] of [[19, 1], [38, 4], [87, 3], [101.5, 3], [131.5, 6], [147.5, 3]]) b.d('pneus', x, h, 1);
+    b.fala(8, null, ['b', 'Que cheiro de pão quentinho!'], ['s', 'Foco, filho. Primeiro, a oficina. Depois, a padaria.']); b.fala(20.6, null, ['s', 'Um elevador de carros. Espere ele descer.'], ['b', 'Esperar é com você. Eu pulo!']); b.fala(62, null, ['b', 'Posso balançar aí para sempre?'], ['s', 'Pode, se a Tia Paula esperar.']); b.fala(89, null, ['s', 'Planando daqui, dá até para ver a torre.'], ['b', 'Ela é maior do que o meu osso!']); b.fala(134.5, null, ['b', 'Estou ouvindo miados. Muitos miados.'], ['s', 'É a gangue inteira. Fique ao meu lado.']);
+  } },
 { nome: 'Castelo na Itália', tema: 'castelo', larg: 26, chefe: true, dica: 'Devolva os barris dourados na cabeçada',
   faz(b) {
     b.g(0, 26, 1); b.g(-2, 2.6, 30); b.g(25.4, 3, 30);
@@ -172,7 +190,7 @@ const FASES = [
 ];
 
 // a ração entra pela posição final, na segunda e na última parte de cada fase
-const RACAO = [[[64, 5], [109, 4]], [[56, 2], [121.4, 3]], [[48, 1], [95, 2]], [[67, 1], [119.3, 2], [157, 1]], [[20, 38.6]], [[54, 3], [99.9, 2], [143, 3]], [[23, 1]]];
+const RACAO = [[[64, 5], [109, 4]], [[56, 2], [121.4, 3]], [[48, 1], [95, 2]], [[67, 1], [119.3, 2], [157, 1]], [[20, 38.6]], [[54, 3], [99.9, 2], [143, 3]], [[61.6, 3], [124.8, 6]], [[23, 1]]];
 // item: acessório do Ateliê da Gigi (morango: +1 vida; vento: mais fôlego e planeio; ima: atrai ossinhos; estrela: escudo nos totens)
 function criaMundo(n, facil, ponto, item) {
   const F = FASES[n], b = construtor(); F.faz(b);
@@ -264,7 +282,7 @@ function capanga(w, e, y0) {
   } else if (g.st === 'anda') {
     const dx = p.x - g.x; g.d = dx < 0 ? -1 : 1; const longe = Math.abs(dx); if (longe < 230) g.x -= g.d * 80 * DT; else if (longe > 330) g.x += g.d * 80 * DT;
     if (p.lat > .36 && longe < 300) { muda('plano', 2.8); w.ev.push('plano'); }
-    else if (g.t <= 0) { if (g.n >= 3) { muda('plano', 2.8); w.ev.push('plano'); } else { g.n++; g.t = 1.15 - (3 - g.hp) * .15; w.pao.push({ x: g.x + g.d * 20, y: g.y - 60, vx: Math.max(-420, Math.min(420, dx / .95)), vy: -560, a: 0 }); w.ev.push('joga'); } }
+    else if (g.t <= 0) { if (g.n >= 3) { muda('plano', 2.8); w.ev.push('plano'); } else { g.n++; g.t = (C.dur ? 1 : 1.15) - (3 - g.hp) * .15; if (C.dur && g.n % 2) w.pao.push({ x: g.x + g.d * 26, y: C.y - 17, vx: g.d * (300 + (3 - g.hp) * 35), vy: 0, a: 0, rola: 1 }); else w.pao.push({ x: g.x + g.d * 20, y: g.y - 60, vx: Math.max(-420, Math.min(420, dx / .95)), vy: -560, a: 0 }); w.ev.push('joga'); } }
   } else if (g.t <= 0) { g.n = 0; muda('anda', .6); }
   g.x = Math.max(C.a + 44, Math.min(C.b - 44, g.x));
   const larg = nico ? 58 : 40, alt = nico ? 74 : 66;
@@ -273,7 +291,7 @@ function capanga(w, e, y0) {
     if (mole && (p.dash > 0 || pisa)) { g.hp--; muda('dor', 1); g.fuga = g.x < (C.a + C.b) / 2 ? 260 : -260; p.vy = -560; p.vx = -p.f * 200; p.kj = .2; p.dash = 0; p.on = 0; p.inv = Math.max(p.inv, .8); w.ev.push('soco'); w.tr = .3; }
     else if (bravo) { if (pisa) { p.vy = -620; p.on = 0; w.ev.push('mola'); } else fere(w, p.x < g.x ? -1 : 1); }
   }
-  for (const q of w.pao) { q.vy += 1250 * DT; q.x += q.vx * DT; q.y += q.vy * DT; q.a += 9 * DT; if (Math.abs(q.x - p.x) < 32 && q.y > p.y - (p.rola > 0 ? 20 : 48) && q.y < p.y + 6) { if (p.dash > 0) { q.fora = 1; w.ev.push('quebra'); } else { q.fora = 1; fere(w, q.vx < 0 ? -1 : 1); } } if (q.y > C.y) q.fora = 1; }
+  for (const q of w.pao) { if (!q.rola) q.vy += 1250 * DT; else if (q.x < C.a + 20 || q.x > C.b - 20) q.fora = 1; q.x += q.vx * DT; q.y += q.vy * DT; q.a += (q.rola ? q.vx / 17 : 9) * DT; if (Math.abs(q.x - p.x) < 32 && q.y > p.y - (p.rola > 0 ? 20 : 48) && q.y < p.y + 6) { if (p.dash > 0) { q.fora = 1; w.ev.push('quebra'); } else { q.fora = 1; fere(w, q.vx < 0 ? -1 : 1); } } if (q.y > C.y) q.fora = 1; }
   if (w.pao.length) w.pao = w.pao.filter(q => !q.fora);
 }
 
