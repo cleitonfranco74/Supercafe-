@@ -96,7 +96,7 @@ const Som = (() => {
 /* Vozes gravadas (vozes.js: "quem|fala" -> [segundos, mp3 em base64]). Enquanto não carregam, ou se faltar alguma, um murmúrio musical. */
 const Voz = (() => {
   let on = true, pedida = '', tocando = null, foi = false; const pronta = new Map();
-  const NOTA = { 'Simon': 190, 'Benidict': 390, 'Mau-Miau': 125, 'Don Mau-Miau': 125, 'Croissant': 290, 'Monsieur Croissant': 290, 'Nico': 105, 'Tia Paula': 330, 'Benício': 470, 'Gigi': 430, '': 240 }, acha = k => self.VOX && self.VOX[k];
+  const NOTA = { 'Simon': 190, 'Benidict': 390, 'Mau-Miau': 125, 'Don Mau-Miau': 125, 'Croissant': 290, 'Nico': 105, 'Tia Paula': 330, 'Benício': 470, 'Gigi': 430, '': 240 }, acha = k => self.VOX && self.VOX[k];
   const cala = () => { pedida = ''; if (tocando) { try { tocando.stop(); } catch (e) {} tocando = null; } };
   return {
     cala, liga(v) { on = v; if (!v) cala(); },
