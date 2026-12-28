@@ -271,6 +271,22 @@ function casaPaula(c, t) {
   for (const x of [-78, 42]) { c.beginPath(); c.roundRect(x, -80, 36, 38, 5); cheio(c, '#bfeaff', L, 3); c.beginPath(); c.moveTo(x + 18, -79); c.lineTo(x + 18, -43); c.moveTo(x + 2, -61); c.lineTo(x + 34, -61); cheio(c, 0, '#fff', 3); c.beginPath(); c.rect(x - 4, -42, 44, 9); cheio(c, '#b86b32', L, 2); for (let k = 0; k < 4; k++) elipse(c, x + 3 + k * 10, -46, 5, 5, ['#e5322d', '#ff8fb0', '#fff', '#a565c9'][k], L); }
   c.beginPath(); c.roundRect(-52, -126, 104, 26, 8); cheio(c, '#fffdf4', L, 3); c.fillStyle = '#c2203a'; c.font = '900 17px Grandstander, sans-serif'; c.textAlign = 'center'; c.fillText('Tia Paula', 0, -107); c.textAlign = 'left';
 }
+/* aviãozinho da Tia Paula, voando para a direita; centro da fuselagem em 0,0, uns 260 de largura. o: {pousado} */
+function aviao(c, t, o) {
+  const L = '#10204a', v = '#e5322d', b = '#fffdf4';
+  if (o.pousado) for (const x of [-62, 52]) { c.beginPath(); c.moveTo(x, 34); c.lineTo(x, 52); cheio(c, 0, L, 6); elipse(c, x, 56, 12, 12, '#3b3f4d', L); elipse(c, x, 56, 4.5, 4.5, '#cfd6e2'); }
+  forma(c, [-104, -10, -140, -66, -112, -70, -78, -34, -60, -18, -104, -10], v, L, 3); forma(c, [-112, 2, -150, -6, -148, 8, -108, 16, -112, 2], '#c0261f', L, 2.6);
+  forma(c, [-124, -4, -70, -44, 20, -46, 92, -38, 122, -4, 96, 34, 10, 42, -72, 30, -124, -4], b, L, 3); c.save(); c.beginPath(); c.rect(-150, 12, 300, 11); c.clip(); forma(c, [-124, -4, -70, -44, 20, -46, 92, -38, 122, -4, 96, 34, 10, 42, -72, 30, -124, -4], v); c.restore();
+  // janelas: Benny, Simon e a Tia Paula pilotando
+  const jan = (x, r, pinta) => { c.save(); c.beginPath(); c.arc(x, -13, r, 0, TAU); cheio(c, '#bfeaff'); c.clip(); if (!o.pousado) pinta(); else { c.beginPath(); c.moveTo(x - r * .5, r * .3 - 13); c.lineTo(x + r * .4, -13 - r * .7); cheio(c, 0, '#ffffffc0', 5); } c.restore(); c.beginPath(); c.arc(x, -13, r, 0, TAU); cheio(c, 0, L, 3); };
+  jan(-54, 19, () => cabecinha(c, 'benidict', -54, -11 + sen(t * 5) * 1.6, 42, 1)); jan(-9, 19, () => cabecinha(c, 'simon', -9, -11 + sen(t * 3) * 1, 42, 1));
+  jan(46, 23, () => { c.save(); c.translate(46, 57); c.scale(.72, .72); tiaPaula(c, t, {}); c.restore(); });
+  forma(c, [-28, 20, -60, 52, -34, 56, 28, 28, 34, 18, -28, 20], v, L, 3); // asa
+  elipse(c, 122, -3, 9, 12, '#ffcb2e', L); c.save(); c.translate(129, -3); if (o.pousado) forma(c, [-3, -36, 3, -36, 4, 0, 3, 36, -3, 36, -4, 0, -3, -36], '#a9632c', L, 2); else { c.globalAlpha = .3; elipse(c, 0, 0, 6, 40, '#fff'); c.globalAlpha = 1; const h = 38 * Math.abs(sen(t * 31)); c.beginPath(); c.moveTo(0, -h); c.lineTo(0, h); cheio(c, 0, '#a9632c', 5); } c.restore();
+}
+function mala(c, cor) { // mala de viagem com adesivos, base em y=0
+  const L = '#4a2413'; c.beginPath(); c.roundRect(-9, -46, 18, 14, 5); cheio(c, 0, L, 4); c.beginPath(); c.roundRect(-25, -37, 50, 36, 6); cheio(c, cor, L, 2.4); c.beginPath(); for (const x of [-15, 15]) { c.moveTo(x, -36); c.lineTo(x, -2); } cheio(c, 0, '#ffe2a8', 4); elipse(c, 0, -20, 8, 8, '#fff', L); c.save(); c.translate(0, -20); c.scale(.55, .55); patinha(c, '#e5322d'); c.restore(); for (const x of [-16, 16]) elipse(c, x, 0, 3.4, 3.4, '#333', L);
+}
 /* Tia Paula, uns 130 de altura; o: {feliz} */
 function tiaPaula(c, t, o) {
   const L = '#4a2413', p = '#f3c3a0', H = '#3a241b', bege = '#d9bf95', creme = '#f7eddc', ouro = '#f2b632', b = sen(t * 2) * 1.2, ac = o.feliz ? sen(t * 9) * .25 : sen(t * 2) * .05;
@@ -391,7 +407,8 @@ function desenhaMapa(c, V, R, o, t) { // o: {max, s, corre, dir, feitas}
   for (let i = 0; i < 7; i++) { const [x, y] = pontoMapa(R, i); c.save(); c.translate(x, y - 26 * z); c.scale(z * .92, z * .92); MARCO[i](c, t); if (o.feitas[i]) { c.save(); c.translate(58, -72 + sen(t * 3 + i) * 3); c.rotate(.3); pena(c, '#ffc62b', '#fff6cc', '#8a5a08'); c.restore(); }
     if (i > o.max) { c.translate(50, -62); c.rotate(sen(t * 1.6 + i) * .08); c.beginPath(); c.arc(0, -9, 9, Math.PI, 0); c.lineTo(9, 2); c.moveTo(-9, -9); c.lineTo(-9, 2); cheio(c, 0, '#10204a', 9); cheio(c, 0, '#dfe6f2', 4.5); c.beginPath(); c.roundRect(-16, -4, 32, 27, 7); cheio(c, '#ffcb2e', '#10204a', 3); elipse(c, 0, 7, 4, 4, '#10204a'); c.fillStyle = '#10204a'; c.fillRect(-1.8, 8, 3.6, 8); } // cadeado: a fase ainda não abriu, mas dá para ver o lugar
     c.restore(); }
-  const [x, y] = pontoMapa(R, o.s), e = .8 * z, f = o.dir; for (const [k, dx, dy, m] of [['benidict', -34, 2, .92], ['simon', 30, 8, 1.02]]) { c.save(); c.translate(x + dx * z * f, y + (58 + dy) * z); c.globalAlpha = .25; elipse(c, 0, 1, 25 * z, 5 * z, '#000'); c.globalAlpha = 1; c.scale(e * m * f, e * m); cao(c, k, { t: t + (k === 'simon' ? 1 : 0), fase: t * 13 + (k === 'simon' ? 1 : 0), corre: o.corre ? 1 : 0, pisca: t % 3.2 < .12 }); c.restore(); }
+  const [x, y] = pontoMapa(R, o.s), e = .8 * z, f = o.dir; if (o.corre && o.s > 5.04 && o.s < 6) { c.save(); c.translate(x, y - 34 * z + sen(t * 4) * 3); c.scale(.62 * z * f, .62 * z); aviao(c, t, {}); c.restore(); } // até a Itália, só de avião
+  else for (const [k, dx, dy, m] of [['benidict', -34, 2, .92], ['simon', 30, 8, 1.02]]) { c.save(); c.translate(x + dx * z * f, y + (58 + dy) * z); c.globalAlpha = .25; elipse(c, 0, 1, 25 * z, 5 * z, '#000'); c.globalAlpha = 1; c.scale(e * m * f, e * m); cao(c, k, { t: t + (k === 'simon' ? 1 : 0), fase: t * 13 + (k === 'simon' ? 1 : 0), corre: o.corre ? 1 : 0, pisca: t % 3.2 < .12 }); c.restore(); }
 }
 const desenhaCap = (c, k, t, o) => (k === 'nico' ? nico : croissant)(c, t, o);
 
