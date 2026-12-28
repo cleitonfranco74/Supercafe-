@@ -3,6 +3,7 @@
 const $ = i => document.getElementById(i), cv = $('tela'), c = cv.getContext('2d'), CH = 'tangaras-1';
 let sv = { max: 0, penas: {}, ossos: {}, tempo: {}, facil: false, mudo: false, viu: false };
 try { sv = Object.assign(sv, JSON.parse(localStorage.getItem(CH) || '{}')); } catch (e) {}
+if (sv.saldo === undefined) sv.saldo = Object.values(sv.ossos).reduce((a, b) => a + (b || 0), 0); sv.tem = sv.tem || {}; // ossinhos para gastar no ateliê
 const salva = () => { try { localStorage.setItem(CH, JSON.stringify(sv)); } catch (e) {} };
 const toque = matchMedia('(hover:none),(pointer:coarse)').matches, calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let V = { w: 960, h: 540, k: 1 }, esc = 1, cam = { x: 0, y: 0 }, w = null, modo = 'capa', sel = Math.min(sv.max, FASES.length - 1), tt = 0, fx = [], faixa = 0, cenaI = 0, cena = null, falou = {}, fila = [], falaT = 0, dicaT = 0, dito = { k: '', u: '', t: 0 };
@@ -22,14 +23,14 @@ addEventListener('keydown', e => {
   Som.liga(); const k = e.key.toLowerCase(); if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (modo === 'jogo') { if (k === 'p' || k === 'escape') { e.preventDefault(); return pausa(); } if (MAPA[k]) { e.preventDefault(); if (!e.repeat) aperta(MAPA[k], 1); } }
   else if (modo === 'abre') { if (k === 'escape') capa(); }
-  else if (k === 'escape') { if (!$('como').hidden) fechaAjuda(); else if (modo === 'pausa') retoma(); else if (modo === 'cena') acabaCena(); else if (modo === 'mapa') capa(); }
+  else if (k === 'escape') { if (!$('como').hidden) fechaAjuda(); else if (modo === 'pausa') retoma(); else if (modo === 'cena') acabaCena(); else if (modo === 'mapa') capa(); else if (modo === 'loja') abreMapa(); }
   else if (modo === 'mapa' && (k === 'arrowright' || k === 'arrowleft')) { const n = sel + (k === 'arrowright' ? 1 : -1); if (n >= 0 && n <= sv.max) { $('pontos').children[n].click(); $('ir').focus({ preventScroll: true }); } }
   else if (modo === 'pausa' && k === 'p') retoma();
 });
 addEventListener('keyup', e => { const q = MAPA[e.key.toLowerCase()]; if (q) K[q] = 0; });
 const solta = () => { for (const q in K) K[q] = 0; for (const q in novo) novo[q] = 0; for (const b of document.querySelectorAll('.pad button')) b.classList.remove('on'); };
 addEventListener('blur', solta); document.addEventListener('visibilitychange', () => { if (document.hidden) { solta(); Som.dorme(); if (modo === 'jogo') pausa(); } else if (modo !== 'capa') Som.liga(); });
-addEventListener('pointerdown', () => { Som.liga(); if (!sv.mudo) Voz.acorda(); }); addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('pointerdown', () => { Som.liga(); if (!sv.mudo && !sv.semVoz) Voz.acorda(); }); addEventListener('contextmenu', e => e.preventDefault());
 // deslizar o polegar entre os botões também funciona
 const ALVO = { E: 'l', D: 'r', J: 'j', A: 'a', C: 'c', B: 'b' }, dedos = new Map();
 const poe = (id, bt) => { const a = dedos.get(id); if (a === bt) return; if (a) { a.classList.remove('on'); dedos.delete(id); if (![...dedos.values()].includes(a)) K[ALVO[a.id]] = 0; } if (bt) { dedos.set(id, bt); bt.classList.add('on'); aperta(ALVO[bt.id], 1); } };
@@ -41,7 +42,7 @@ for (const pad of document.querySelectorAll('.pad')) {
 }
 
 /* ---- telas ---- */
-const TELAS = ['abre', 'capa', 'mapa', 'janta', 'cena', 'como', 'pausa', 'fim'];
+const TELAS = ['abre', 'capa', 'mapa', 'loja', 'janta', 'cena', 'como', 'pausa', 'fim'];
 function mostra(m) { modo = m; Voz.cala(); if (dito) dito.k = ''; for (const t of TELAS) $(t).hidden = t !== m; const j = m === 'jogo'; $('topo').hidden = !(j || m === 'pausa'); for (const p of ['pe', 'pd']) $(p).hidden = !j; solta(); }
 function pintaCapa() {
   $('jogar').textContent = sv.viu ? 'Continuar a aventura' : 'Jogar';
@@ -55,13 +56,31 @@ function pintaMapa() {
   const info = () => { const F = FASES[sel], n = (sv.penas[sel] || []).filter(Boolean).length; $('mNome').textContent = sel + 1 + '. ' + F.nome; $('mTxt').textContent = CONVITE[sel] + (F.chefe ? '' : ' Penas azuis: ' + n + ' de 3.'); }; info(); medeMapa();
 }
 const CONVITE = ['Barris rolando morro abaixo! Quem deixou isso solto?', 'Sabão, espuma e um tosador muito suspeito.', 'Ipês floridos, folhas que caem e vespas mal-humoradas.', 'Pegue carona com a capivara e não demore no jacaré.', 'Para cima, sempre para cima. De preferência, sem se molhar.', 'Escuro, vaga-lumes e um grandalhão chamado Nico.', 'Do outro lado do mar, em seu castelo, o Don espera vocês. E ele não gosta de esperar.'];
-function abreMapa(de) { w = null; mp.s = de === undefined ? sel : de; mostra('mapa'); pintaMapa(); Som.toca('capa'); $('ir').focus({ preventScroll: true }); }
+function abreMapa(de) { w = null; ESTILO = sv.uso || ''; mp.s = de === undefined ? sel : de; mostra('mapa'); pintaMapa(); Som.toca('capa'); $('ir').focus({ preventScroll: true }); }
+/* Ateliê da Gigi: ossinhos viram acessórios com poder. Um em uso por vez */
+const ITENS = [['morango', 'Laço de Morango', 30, 'Laço de Morango: vocês ganham uma vida a mais em cada fase.'], ['ima', 'Medalha Ímã', 45, 'Medalha Ímã: os ossinhos vêm voando até vocês.'], ['vento', 'Capa de Vento', 60, 'Capa de Vento: o Simon plana mais longe, e o Benny voa por mais tempo.'], ['estrela', 'Medalha Estrela', 75, 'Medalha Estrela: cada totem dá um escudo por alguns segundos.']];
+const GIGI = { oi: ['Oi! Eu sou a Gigi. Aqui, os ossinhos viram laços e capas com superpoderes!', 'Simon! Benny! Que saudade! Venham ver as novidades.'], fez: 'Ficou perfeito! Costurei com todo o carinho.', usa: 'Prontinho! Vocês estão lindos.', tira: 'Tudo bem! Guardo aqui para quando vocês quiserem.', falta: 'Ainda faltam ossinhos. Juntem mais alguns e voltem, que eu guardo para vocês!' };
+let li = 0, lf = 0, lh = 0; const gDiz = t => { $('lTxt').textContent = 'Gigi: ' + t; Voz.fala('Gigi', t); lf = 1.2 + t.length * .06; };
+function pintaLoja() {
+  $('lSaldo').textContent = sv.saldo + (sv.saldo === 1 ? ' ossinho' : ' ossinhos'); const [k, , pr] = ITENS[li];
+  $('lItens').replaceChildren(...ITENS.map(([id, nome, preco], i) => { const b = document.createElement('button'), e = document.createElement('small'); b.textContent = nome; e.textContent = sv.uso === id ? 'em uso' : sv.tem[id] ? 'guardado' : preco + ' ossinhos'; b.append(e); b.setAttribute('aria-pressed', i === li); b.onclick = () => { li = i; pintaLoja(); gDiz(ITENS[i][3]); $('lItens').children[i].focus({ preventScroll: true }); }; return b; }));
+  $('lPega').textContent = sv.uso === k ? 'Tirar' : sv.tem[k] ? 'Usar' : 'Trocar por ' + pr + ' ossinhos'; ESTILO = k;
+}
+function abreLoja() { w = null; li = Math.max(0, ITENS.findIndex(q => q[0] === sv.uso)); mostra('loja'); pintaLoja(); gDiz(GIGI.oi[sv.gigi ? 1 : 0]); sv.gigi = 1; salva(); Som.toca('bosque'); $('lPega').focus({ preventScroll: true }); }
+$('loja0').onclick = abreLoja; $('lVolta').onclick = () => abreMapa();
+$('lPega').onclick = () => { const [k, , pr] = ITENS[li]; if (sv.uso === k) { sv.uso = ''; gDiz(GIGI.tira); Som.ef('troca'); } else if (sv.tem[k]) { sv.uso = k; gDiz(GIGI.usa); lh = 1.6; Som.ef('troca'); } else if (sv.saldo >= pr) { sv.saldo -= pr; sv.tem[k] = 1; sv.uso = k; gDiz(GIGI.fez); lh = 2.6; Som.ef('pena'); } else { gDiz(GIGI.falta); Som.ef('passo'); } salva(); pintaLoja(); };
+function desenhaLoja(d) {
+  const P = palco('bosque'), k = V.h / innerHeight, y = $('loja').firstElementChild.getBoundingClientRect().top * k - 40, topo = 64, dt = V.w > V.h, s = Math.min((y - topo) / 215, V.w / (dt ? 430 : 300), 2.4), cx = V.w / 2; if (lf > 0) lf -= d; if (lh > 0) lh -= d;
+  c.save(); c.translate(cx - (dt ? 70 : 34) * s, y + 2); c.scale(s, s); atelie(c, tt); c.restore(); chaoCena(P, y);
+  c.save(); c.translate(cx - (dt ? 70 : 34) * s, y + 6); c.scale(s * 1.02, s * 1.02); gigi(c, tt, { feliz: lh > 0, fala: lf > 0 }); c.restore();
+  const z = s * (dt ? 1.12 : .86); ator('simon', cx + (dt ? 78 : 72) * s, y + 22, -z, { feliz: lh > 0, senta: lh <= 0 }); ator('benidict', cx + (dt ? 152 : 122) * s, y + 26 - (lh > 0 ? Math.abs(Math.sin(tt * 8)) * 16 * s : 0), -z * .9, { feliz: lh > 0 });
+}
 /* jantar na casa da Tia Paula: cada mordida esvazia as tigelas */
 let jt = null; const MORDIDAS = 8, TCHAU = ['Limparam tudo! Agora, barriga cheia e pé na estrada.', 'Que cheirinho bom de banho! Venham cá ganhar um abraço.', 'Tem uma flor de ipê no seu lacinho, Benidict. Ficou lindo!', 'Capivara? Jacaré? Vocês vão me contar tudo na volta!', 'Estão encharcados! Vou buscar a toalha mais fofinha.', 'Cuidem um do outro. Eu espero vocês com a luz acesa.', 'Meus heróis! Hoje tem carinho dobrado.'], falaPaula = () => Voz.fala('Tia Paula', $('jTxt').textContent.replace('Tia Paula: ', ''));
 function abreJanta(pets, fim) { jt = { n: MORDIDAS, pets, fim, b: 0, f: 0 }; w = null; mostra('janta'); Som.toca('bosque'); $('jTxt').textContent = pets.length ? ['Tia Paula: ', 'Que bom que chegaram! Já coloquei na tigela ' + (pets.length === 1 ? 'o petisco' : 'os ' + pets.length + ' petiscos') + ' que vocês trouxeram. Podem comer!'].join('') : 'Tia Paula: Chegaram com fome, meus amores? A ração está fresquinha. Podem comer!'; falaPaula(); $('nhac').textContent = 'Nhac!'; $('nhac').focus({ preventScroll: true }); }
 $('nhac').onclick = () => { if (!jt) return; if (jt.n > 0) { jt.n--; jt.b = .28; Som.ef('nhac'); if (!jt.n) { Som.ef('vida'); $('jTxt').textContent = 'Tia Paula: ' + TCHAU[nAtual % TCHAU.length]; falaPaula(); $('nhac').textContent = 'Obrigado, Tia Paula!'; } } else { const f = jt.fim; jt = null; f(); } };
-function capa() { w = null; mostra('capa'); pintaCapa(); Som.toca('capa'); }
-function comeca(n, ponto) { sel = n; cena = jt = null; w = criaMundo(n, sv.facil, ponto); if (NOMES[sv.quem]) w.p.who = sv.quem; w.antes = (sv.penas[n] || []).slice(); fx = []; faixa = 3.2; dicaT = 0; falou = {}; fila = []; falaT = 0; if (ponto >= 0) w.fixo.L.falas.forEach((f, i) => { if (f.y === null ? w.p.x > f.x : w.p.y < f.y) falou[i] = 1; }); mostra('jogo'); camera(1); Som.toca(FASES[n].tema); botao(); }
+function capa() { w = null; ESTILO = sv.uso || ''; mostra('capa'); pintaCapa(); Som.toca('capa'); }
+function comeca(n, ponto) { sel = n; cena = jt = null; w = criaMundo(n, sv.facil, ponto, sv.uso); ESTILO = sv.uso || ''; if (NOMES[sv.quem]) w.p.who = sv.quem; w.antes = (sv.penas[n] || []).slice(); fx = []; faixa = 3.2; dicaT = 0; falou = {}; fila = []; falaT = 0; if (ponto >= 0) w.fixo.L.falas.forEach((f, i) => { if (f.y === null ? w.p.x > f.x : w.p.y < f.y) falou[i] = 1; }); mostra('jogo'); camera(1); Som.toca(FASES[n].tema); botao(); }
 function pausa() { if (modo === 'jogo') { mostra('pausa'); $('volta').focus(); } }
 function retoma() { mostra('jogo'); }
 let deOnde = 'capa'; function ajuda() { deOnde = modo; mostra('como'); $('fecha').focus(); } function fechaAjuda() { mostra(deOnde); }
@@ -69,7 +88,7 @@ const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart
 let nAtual = 0;
 function ganhou() {
   const n = w.fixo.n, tot = w.fixo.L.it.filter(i => i.k === 'osso').length + w.fixo.L.sol.filter(q => q.cs).length * 3, P = (sv.penas[n] || [0, 0, 0]).map((a, i) => a || w.penas[i] ? 1 : 0);
-  sv.penas[n] = P; sv.ossos[n] = Math.max(sv.ossos[n] || 0, w.ossos); sv.tempo[n] = Math.min(sv.tempo[n] || 1e9, w.t); sv.max = Math.max(sv.max, Math.min(n + 1, FASES.length - 1)); salva();
+  sv.penas[n] = P; sv.ossos[n] = Math.max(sv.ossos[n] || 0, w.ossos); sv.saldo += w.ossos; sv.tempo[n] = Math.min(sv.tempo[n] || 1e9, w.t); sv.max = Math.max(sv.max, Math.min(n + 1, FASES.length - 1)); salva();
   const pets = w.fixo.L.it.filter((q, i) => q.k === 'pet' && w.pego[i]).map(q => q.tipo), chefe = w.fixo.F.chefe; nAtual = n;
   $('fimT').textContent = FASES[n].nome; $('fimP').textContent = ['', 'Uma pena dourada recuperada! Faltam cinco.', 'Duas penas douradas e dois heróis bem cheirosos! Faltam quatro.', 'Três penas douradas! Metade do caminho.', 'Quatro penas douradas! Faltam duas.', 'Cinco penas douradas! Só falta uma.', 'As seis penas estão com vocês. Agora é hora de acertar as contas com o Mau-Miau.'][n + 1];
   $('nO').textContent = w.ossos + '/' + tot; $('nP').textContent = P.filter(Boolean).length + '/3'; $('nT').textContent = mmss(w.t); $('nC').textContent = w.pet + '/' + w.fixo.pets; $('prox').textContent = 'Seguir viagem';
@@ -82,6 +101,7 @@ const CENAS = {
     ['ladeira', 'Benidict', 'O filho, Benny para os amigos. É brigão e encrenqueiro, mas tem um coração enorme. Voa por alguns instantes girando a cauda e, com a cabeçada, quebra caixas e devolve barris.', 'um', 'benidict'],
     ['bosque', 'Os Tangarás', 'O povo de passarinhos azuis de topete vermelho que vive na mata. Acordam a floresta com sua dança e dão conselhos pelo caminho. Pare perto deles para ouvi-los.', 'danca'],
     ['pantanal', 'Benício', 'O melhor amigo dos dois. Chega voando em sua pipa quando a situação aperta: traz uma vida, um escudo e faz os bichos dormirem.', 'um', 'benicio'],
+    ['bosque', 'Gigi', 'A amiga que tem mãos de fada. No Ateliê da Gigi, que fica no mapa, ela troca os seus ossinhos por laços, medalhas e capas com superpoderes.', 'um', 'gigi'],
     ['ladeira', 'Tia Paula', 'A dona de Simon e Benidict, e quem mais ama essa dupla. Ao fim de cada fase, espera os dois em casa com carinho e a tigela cheia.', 'um', 'paula'],
     ['castelo', 'Don Mau-Miau', 'O chefão. É um gato angorá enorme, de fala mansa, chapéu e rosa na lapela. Mandou roubar as penas douradas e espera vocês em seu castelo, na Itália.', 'um', 'maumiau'],
     ['franca', 'Monsieur Croissant', 'O capanga que se acha um gênio. É um Chartreux e vive no Museu do Louvre, na França. Quando ele parar para explicar um de seus planos, ataque!', 'um', 'croissant'],
@@ -96,7 +116,7 @@ function segueCena() { if (++cenaI >= cena.length) acabaCena(); else pintaCena()
 $('jogar').onclick = () => { if (sel === 0 && !sv.viu) abreCena('inicio', () => abreCena('quem', () => abreMapa(0))); else abreMapa(); };
 $('hist').onclick = () => abreCena('inicio', capa); $('quem').onclick = () => abreCena('quem', capa); $('antes').onclick = e => { e.stopPropagation(); if (cenaI) { cenaI--; pintaCena(); } }; $('segue').onclick = e => { e.stopPropagation(); segueCena(); }; $('pula').onclick = e => { e.stopPropagation(); acabaCena(); }; $('cena').onclick = segueCena;
 $('nivel').onclick = () => { sv.facil = !sv.facil; salva(); pintaCapa(); }; $('ajuda').onclick = $('ajuda2').onclick = ajuda; $('fecha').onclick = fechaAjuda;
-$('volta').onclick = retoma; $('reco').onclick = () => comeca(w.fixo.n); const pintaVoz = () => { $('vozes').textContent = sv.semVoz ? 'Vozes: desligadas' : 'Vozes: ligadas'; Voz.liga(!sv.semVoz); }; pintaVoz(); $('vozes').onclick = () => { sv.semVoz = !sv.semVoz; salva(); pintaVoz(); };
+$('volta').onclick = retoma; $('reco').onclick = () => comeca(w.fixo.n); const pintaVoz = () => { $('vozes').textContent = sv.semVoz ? 'Vozes: desligadas' : 'Vozes: ligadas'; Voz.liga(!sv.semVoz); }; pintaVoz(); $('vozes').onclick = () => { sv.semVoz = !sv.semVoz; salva(); pintaVoz(); if (!sv.semVoz) Voz.acorda(); };
 $('sai').onclick = $('sai2').onclick = () => abreMapa(); $('prox').onclick = () => { sel = nAtual + 1; abreMapa(nAtual); }; $('ir').onclick = () => comeca(sel); $('mVolta').onclick = capa; $('bp').onclick = pausa;
 $('som').onclick = () => { sv.mudo = !sv.mudo; salva(); Som.muda(sv.mudo); $('onda').style.display = sv.mudo ? 'none' : ''; $('som').blur(); };
 function botao() { $('A').textContent = w.p.who === 'simon' ? 'Latido' : 'Cabeçada'; }
@@ -110,7 +130,7 @@ function camera(ja) {
 const solta1 = (k, n, x, y, cor, f) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = f * (.4 + Math.random()); fx.push({ k, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - f * .5, v: .4 + Math.random() * .5, a, r: 4 + Math.random() * 7, cor: Array.isArray(cor) ? cor[i % cor.length] : cor }); } if (fx.length > 160) fx.splice(0, fx.length - 160); };
 const PLANOS = ['Primeiro eu venço, depois eu luto. Não, espera...', 'Segundo os meus cálculos, dois mais dois é peixe!', 'Agora vocês estão cercados por mim, de um lado só!', 'O truque é que nem eu sei qual é o truque!']; let iPlano = 0;
 const AJUDA = ['Cheguei! Tomem uma vida e um escudo. Agora, vamos juntos!', 'Aguentem firme! Com este escudo, ninguém encosta em vocês.', 'Eu vi tudo lá de cima! Respirem fundo e tentem de novo.', 'Simon, Benny, estou aqui! Os bichos vão tirar uma soneca.'];
-const dura = f => (sv.semVoz || sv.mudo ? 1.6 + f[1].length * .042 : 1.3 + f[1].length * .07); // com voz, dá tempo de ouvir até o fim
+const QUEM = { s: 'Simon', b: 'Benidict', m: 'Don Mau-Miau', c: 'Monsieur Croissant', n: 'Nico' }, dura = f => Math.max(1.6 + f[1].length * .042, Voz.segundos(QUEM[f[0]], f[1]) + .45); // com voz, dá tempo de ouvir até o fim
 const diz = ls => { fila = ls.slice(); falaT = dura(fila[0]); };
 /* conversa de caminho: sorteada, sem repetir, e só quando ninguém está falando */
 const PAPO = {
@@ -175,8 +195,8 @@ function desenhaCena() {
   const q = cena[cenaI], P = palco(q[0]), k = V.h / innerHeight, y = $('cena').firstElementChild.getBoundingClientRect().top * k - 46, cx = V.w / 2, s = Math.min(V.w / 230, y / 120); 
   if (q[3] === 'danca' || q[3] === 'festa') { casa(c, V.w * .1, y + 4, 1.8); casa(c, V.w * .9, y + 4, 1.8); if (q[3] === 'festa') { c.save(); c.translate(cx, y + 2); const z = Math.min(1.9, y / 190); c.scale(z, z); c.translate(0, -Math.abs(Math.sin(tt * 4)) * 8); maumiau(c, tt, { dor: 0, braco: .5 + Math.sin(tt * 8) * .3 }); c.restore(); } }
   chaoCena(P, y);
-  if (q[3] === 'um') { const k = q[4], z = Math.min(k === 'maumiau' || k === 'paula' ? y / 165 : k === 'benicio' ? y / 250 : y / 125, V.w / (k === 'maumiau' ? 210 : k === 'nico' ? 235 : k === 'croissant' ? 270 : 170), 4.2); c.save(); c.globalAlpha = .28; for (let i = 0; i < 12; i++) { c.save(); c.translate(cx, y * .62); c.rotate(i * Math.PI / 6 + tt * .12); c.beginPath(); c.moveTo(0, 0); c.lineTo(-V.h * .13, -V.h); c.lineTo(V.h * .13, -V.h); c.closePath(); cheio(c, '#fff'); c.restore(); } c.restore(); chaoCena(P, y);
-    c.save(); c.translate(cx - (k === 'nico' ? 14 * z : k === 'croissant' ? 48 * z : 0), y + 10); if (k === 'simon' || k === 'benidict') { c.restore(); ator(k, cx, y + 12, z * .98, { late: Math.sin(tt * 1.6) > .85, feliz: Math.sin(tt * 1.6) < -.4 }); } else { c.scale(z, z); if (k === 'maumiau') maumiau(c, tt, { dor: 0, braco: 0 }); else if (k === 'benicio') { c.translate(0, -6 + Math.sin(tt * 2) * 4); menino(c, tt, { pipa: 1, feliz: Math.sin(tt * 1.3) > .6 }); } else if (k === 'paula') tiaPaula(c, tt, {}); else if (k === 'nico') { for (const X of [-190, -118, 128, 200]) videira(c, X, 0, 1.05); barrica(c, -82, 2, .7); nico(c, tt, {}); pizza(c, 84, -28 + Math.sin(tt * 2.4) * 4, .85); } else { louvre(c, 98, 0, .95, tt); croissant(c, tt, { plano: Math.sin(tt) > .2 }); } c.restore(); } }
+  if (q[3] === 'um') { const k = q[4], z = Math.min(k === 'maumiau' || k === 'paula' || k === 'gigi' ? y / 165 : k === 'benicio' ? y / 250 : y / 125, V.w / (k === 'maumiau' ? 210 : k === 'nico' ? 235 : k === 'croissant' ? 270 : 170), 4.2); c.save(); c.globalAlpha = .28; for (let i = 0; i < 12; i++) { c.save(); c.translate(cx, y * .62); c.rotate(i * Math.PI / 6 + tt * .12); c.beginPath(); c.moveTo(0, 0); c.lineTo(-V.h * .13, -V.h); c.lineTo(V.h * .13, -V.h); c.closePath(); cheio(c, '#fff'); c.restore(); } c.restore(); chaoCena(P, y);
+    c.save(); c.translate(cx - (k === 'nico' ? 14 * z : k === 'croissant' ? 48 * z : 0), y + 10); if (k === 'simon' || k === 'benidict') { c.restore(); ator(k, cx, y + 12, z * .98, { late: Math.sin(tt * 1.6) > .85, feliz: Math.sin(tt * 1.6) < -.4 }); } else { c.scale(z, z); if (k === 'maumiau') maumiau(c, tt, { dor: 0, braco: 0 }); else if (k === 'benicio') { c.translate(0, -6 + Math.sin(tt * 2) * 4); menino(c, tt, { pipa: 1, feliz: Math.sin(tt * 1.3) > .6 }); } else if (k === 'paula') tiaPaula(c, tt, {}); else if (k === 'gigi') gigi(c, tt, { feliz: Math.sin(tt * 1.3) > .6 }); else if (k === 'nico') { for (const X of [-190, -118, 128, 200]) videira(c, X, 0, 1.05); barrica(c, -82, 2, .7); nico(c, tt, {}); pizza(c, 84, -28 + Math.sin(tt * 2.4) * 4, .85); } else { louvre(c, 98, 0, .95, tt); croissant(c, tt, { plano: Math.sin(tt) > .2 }); } c.restore(); } }
   else if (q[3] === 'bando') { const z = Math.min(1.9, y / 210, V.w / 330); for (const [f, x, e] of [[() => maumiau(c, tt, { dor: 0, braco: 0 }), 0, 1.15], [() => nico(c, tt, {}), -104, 1], [() => croissant(c, tt, { plano: q[4] === 'c' }), 104, -1.1]]) { c.save(); c.translate(cx + x * z, y + 6); c.scale(e * z, Math.abs(e) * z); f(); c.restore(); } }
   else if (q[3] === 'danca') for (let i = 0; i < 6; i++) { c.save(); c.translate(V.w * (.12 + i * .15), y + 6); const z = Math.min(2, V.w / 380); c.scale(z, z); tangara(c, i, tt, tt * 4 - i * .7 + 20); c.restore(); }
   else if (q[3] === 'gato') { c.save(); c.translate(cx, y + 6); const z = Math.min(3, y / 170, V.w / 190); c.scale(z, z); maumiau(c, tt, { dor: 0, braco: 0 }); c.restore(); for (let i = 0; i < 6 && !q[4]; i++) { c.save(); c.translate(cx + Math.cos(tt * .7 + i * 1.047) * V.w * .38, y * .5 + Math.sin(tt * .7 + i * 1.047) * y * .3); c.scale(1.5, 1.5); c.rotate(.3); pena(c, '#ffc62b', '#fff6cc', '#8a5a08'); c.restore(); } }
@@ -251,11 +271,11 @@ function quadro(ts) {
     for (const q of fx) { q.v -= DT; q.x += q.vx * DT; q.y += q.vy * DT; if (q.k !== 'nu') q.vy += 700 * DT; q.a += DT * 5; } fx = fx.filter(q => q.v > 0);
     if (w.venceu > 2.4) { ganhou(); break; } } if (n >= 6) acum = 0; }
   c.setTransform(esc, 0, 0, esc, 0, 0); c.lineJoin = 'round';
-  if (modo === 'abre') desenhaAbertura(d); else if (w) { w.fala = fila.length ? { s: 'simon', b: 'benidict' }[fila[0][0]] || 0 : 0; desenha(c, w, V, cam, fx); placar(); } else if (cena) desenhaCena(); else if (jt) desenhaJanta(d); else if (modo === 'mapa') desenhaMapaTela(d); else desenhaCapa();
+  if (modo === 'abre') desenhaAbertura(d); else if (w) { w.fala = fila.length ? { s: 'simon', b: 'benidict' }[fila[0][0]] || 0 : 0; desenha(c, w, V, cam, fx); placar(); } else if (cena) desenhaCena(); else if (jt) desenhaJanta(d); else if (modo === 'mapa') desenhaMapaTela(d); else if (modo === 'loja') desenhaLoja(d); else desenhaCapa();
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => w && !w.venceu ? { n: w.fixo.n, cp: w.cp } : {});
 const inicia = d => { pintaCapa(); if (d && d.n >= 0 && FASES[d.n]) { capa(); comeca(d.n, d.cp); pausa(); } else if (calmo) capa(); else abertura(); requestAnimationFrame(quadro); };
 if (hot && hot.ready) hot.ready(inicia); else inicia((hot && hot.data) || {});
-window.__jogo = { textos: { CENAS, PAPO, DOR, PLANOS, AJUDA, TCHAU }, set abre(t) { ab = t; }, get abre() { return ab; }, abreMapa, sv, temas: Som.temas, get w() { return w; }, comeca, abreCena, cenaN(i) { cenaI = i; pintaCena(); }, camera, cam };
+window.__jogo = { abreLoja, textos: { ITENS, GIGI, CENAS, PAPO, DOR, PLANOS, AJUDA, TCHAU }, set abre(t) { ab = t; }, get abre() { return ab; }, abreMapa, sv, temas: Som.temas, get w() { return w; }, comeca, abreCena, cenaN(i) { cenaI = i; pintaCena(); }, camera, cam };
 }

@@ -15,10 +15,15 @@ const PELAGEM = {
   simon: { corpo: '#fffaf2', sombra: '#ddd3cb', longe: '#cfc5be', manta: '#26242d', brilho: '#5b5868', orelha: '#211f28', cabeca: '#26242d', topo: '#fffefa', risco: '#cfc8c8', focinho: '#fff6e6', barba: '#ecd6b4', barba2: '#c9a878', linha: '#1a1820', rabo: '#fffaf2', iris: '#4a2e20' },
   benidict: { corpo: '#fff8ec', sombra: '#ecd9bb', longe: '#dcc6a2', manta: '#f6e4c4', brilho: '#ffe9c6', orelha: '#dfae6c', cabeca: '#fbebcd', topo: '#fffdf6', risco: '#dfc394', focinho: '#fffaf0', barba: '#f3dcb4', barba2: '#cf9f62', linha: '#74502f', rabo: '#fff3dd', iris: '#d98a2e' }
 };
+let ESTILO = ''; // acessório do Ateliê da Gigi em uso: morango, vento, ima ou estrela
+function morango(c, s) { c.save(); c.scale(s, s); forma(c, [0, 8, -7, 2, -7, -5, 0, -6, 7, -5, 7, 2, 0, 8], '#ea2a36', '#7c0f1c', 1.4); for (const [x, y] of [[-3.4, -1.5], [3.2, -1.5], [0, 1.8], [-2, 4], [2.4, 4.2]]) elipse(c, x, y, .7, 1, '#ffe9a0'); forma(c, [0, -3, -4, -4, -6.5, -7.5, -2, -6.6, 0, -10, 2, -6.6, 6.5, -7.5, 4, -4, 0, -3], '#3f9a3a', '#17401b', 1); c.restore(); }
+function estrela(c, r, cor, l) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .48 : r; c.lineTo(cosn(a) * q, sen(a) * q); } c.closePath(); cheio(c, cor, l, 1.3); }
+function ima(c, s) { c.save(); c.scale(s, s); c.beginPath(); c.arc(0, 0, 6, 0, Math.PI); c.lineTo(-6, -6); c.moveTo(6, 0); c.lineTo(6, -6); c.lineCap = 'butt'; cheio(c, 0, '#4a0d12', 6.6); cheio(c, 0, '#ea2a36', 4.4); c.fillStyle = '#e8edf5'; c.fillRect(-8.2, -8, 4.4, 3.6); c.fillRect(3.8, -8, 4.4, 3.6); c.restore(); }
 function laco(c, x, y, s, k) { // lacinho de Natal
   c.save(); c.translate(x, y); c.scale(s, s);
   const a = k === 'simon' ? '#1f9a5b' : '#e0282e', b = k === 'simon' ? '#d8262c' : '#1c7a49';
   forma(c, [0, 0, -9, -8, -9, 0, -9, 7, 0, 0], a, '#0006', 1); forma(c, [0, 0, 9, -8, 9, 0, 9, 7, 0, 0], a, '#0006', 1);
+  if (ESTILO === 'morango') { morango(c, .92); c.restore(); return; }
   elipse(c, 0, 0, 3.4, 3.4, b); c.strokeStyle = '#fff'; c.lineWidth = 1; c.beginPath(); for (let i = 0; i < 3; i++) { const t = i * Math.PI / 3; c.moveTo(cosn(t) * 2.7, sen(t) * 2.7); c.lineTo(-cosn(t) * 2.7, -sen(t) * 2.7); } c.stroke(); c.restore();
 }
 // fios ondulados: cada fio é [x, y, comprimento, inclinação]
@@ -62,6 +67,8 @@ function cao(c, k, o) {
       pata(9, g(3) - no * .65, s(3), P.corpo);
     }
   }
+  // capa de vento, presa no pescoço
+  if (!o.cabeca && ESTILO === 'vento') { const v = Math.min(1, m + no), w = sen(t * 9) * (2 + v * 4), w2 = sen(t * 9 - 1.2) * (2 + v * 5), x = o.senta ? -4 : 0; forma(c, [x + 14, -37, x + 2, -44, x - 14 - v * 10, -38 + w * .5, x - 27 - v * 19, -25 - v * 10 + w, x - 33 - v * 20, -9 - v * 16 + w2, x - 20 - v * 13, -10 - v * 9 + w, x - 6 - v * 6, -13 - v * 5, x + 6, -24, x + 14, -37], sim ? '#1fa596' : '#e5322d', sim ? '#0c4a48' : '#7c0f14', 1.6); c.beginPath(); c.moveTo(x + 1, -39); c.quadraticCurveTo(x - 14 - v * 8, -31 + w * .5, x - 25 - v * 17, -15 - v * 12 + w2); c.moveTo(x + 5, -35); c.quadraticCurveTo(x - 5 - v * 4, -26, x - 12 - v * 9, -14 - v * 7 + w); cheio(c, 0, '#ffffff66', 1.8); }
   // cabeça
   c.save(); c.translate(o.senta ? 7 : 11, (o.senta ? -46 : -42) + resp * 1.3 + sen(r + 1.2) * 1.6 * m); c.rotate(ar * -.12 + (o.late ? -.16 : 0) + sen(r) * -.04 * m + (o.senta ? sen(t * .9) * .05 : 0));
   // orelhas compridas: a base gira e a ponta chega um pouco depois
@@ -73,6 +80,7 @@ function cao(c, k, o) {
   // gravata do Simon, bandana do Benidict
   if (o.cabeca) {} else if (sim) { for (const [d, a] of [[0, .16], [6, -.14]]) { c.save(); c.translate(3 + d, 14); c.rotate(a); forma(c, [-3, 0, 1, -1, 5, 0, 6, 12, 6.5, 20, 1, 21, -5, 19, -4, 10, -3, 0], '#2aa79f', '#0c4a48', 1.2); c.save(); c.translate(.8, 11); c.scale(.3, .3); patinha(c, '#fff'); c.restore(); for (const [x, y] of [[-2, 4], [3.6, 4], [-2.4, 17], [3.8, 17]]) elipse(c, x, y, .7, .7, '#ffd9d9'); c.restore(); } }
   else { forma(c, [-10, 11, 5, 19, 19, 11, 15, 26, 5, 34, -5, 26, -10, 11], '#e2262c', '#7c0f14', 1.3); c.beginPath(); c.moveTo(15.5, 18); c.quadraticCurveTo(12, 27, 5, 32.5); cheio(c, 0, '#ffd34a', 2.2); c.beginPath(); c.moveTo(-6, 16); c.quadraticCurveTo(4, 21, 13, 16); cheio(c, 0, '#a8161c', 1.2); for (const [x, y] of [[0, 21.5], [6, 25], [9, 20.5]]) elipse(c, x, y, 1.1, 1.1, '#ffe9a0'); }
+  if (!o.cabeca && (ESTILO === 'ima' || ESTILO === 'estrela')) { c.save(); c.translate(5, 23); elipse(c, 0, 1, 10.5, 10.5, ESTILO === 'ima' ? '#fff6d8' : '#2a5bd0', '#10204a'); if (ESTILO === 'ima') { c.translate(0, 1.4); ima(c, .8); } else { c.translate(0, 1.6); estrela(c, 8.4 + sen(t * 5) * .4, '#ffd23b', '#8a5a08'); } c.restore(); }
   pelo(c, 2.4, -3, 19.5, 17.5, 17, .16, P.cabeca, L);
   // barba farta, com pontas
   // boca: aberta no latido e na alegria, mexendo na fala, e no resto do tempo ofegando de contente
@@ -111,7 +119,7 @@ function cao(c, k, o) {
 // cabecinhas usadas no placar (vidas) e no item que devolve vida
 const cabecas = {};
 function cabecinha(c, k, x, y, s, viva) {
-  const id = k + !!viva; if (!cabecas[id]) { const cv = document.createElement('canvas'); cv.width = cv.height = 180; const q = cv.getContext('2d'); q.lineJoin = 'round'; q.translate(90, 90); q.scale(2.5, 2.5); q.translate(-13, 44); cao(q, k, { cabeca: 1, t: 0 }); if (!viva) { q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = '#10204acc'; q.fillRect(0, 0, 180, 180); } cabecas[id] = cv; }
+  const id = k + !!viva + ESTILO; if (!cabecas[id]) { const cv = document.createElement('canvas'); cv.width = cv.height = 180; const q = cv.getContext('2d'); q.lineJoin = 'round'; q.translate(90, 90); q.scale(2.5, 2.5); q.translate(-13, 44); cao(q, k, { cabeca: 1, t: 0 }); if (!viva) { q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = '#10204acc'; q.fillRect(0, 0, 180, 180); } cabecas[id] = cv; }
   c.drawImage(cabecas[id], x - s / 2, y - s / 2, s, s);
 }
 
@@ -286,6 +294,44 @@ function menino(c, t, o) {
   c.beginPath(); c.moveTo(-1.6, -84); c.lineTo(1.6, -84); c.moveTo(-17.5, -84); c.lineTo(-22, -85); c.moveTo(17.5, -84); c.lineTo(22, -85); cheio(c, 0, '#3450a8', 2.8);
   c.beginPath(); c.arc(0, -75.5, 2, .3, 2.8); cheio(c, 0, '#d99a74', 1.6); forma(c, [-7, -72, 0, -70, 7, -72, 5, -66, 0, -66, -5, -66, -7, -72], '#8c2b2b', L, 1.4); c.beginPath(); c.rect(-3.6, -71.2, 7.2, 2.3); cheio(c, '#fff');
   c.restore();
+}
+/* Gigi, a costureira: cabelo comprido e ondulado, jardineira, fita métrica e um broche de morango. o: {feliz, fala} */
+function gigi(c, t, o) {
+  const L = '#3a2214', p = '#f3c9a6', H = '#33201b', jeans = '#8d9fe0', js = '#6f80c6', b = sen(t * 2.1) * 1.2, ond = sen(t * 1.6) * 1.4;
+  c.save(); c.translate(0, b);
+  // cabelo de trás, até o peito
+  forma(c, [-24, -96, -31, -84, -30, -70, -35, -58, -30, -46 + ond, -21, -43 + ond, -13, -50, 0, -56, 13, -50, 22, -43 - ond, 31, -46 - ond, 35, -58, 30, -70, 31, -84, 24, -96, 0, -112, -24, -96], H, L, 2.2); c.restore();
+  // tênis e pernas compridas da jardineira
+  for (const l of [-1, 1]) { forma(c, [l * 3, -6, l * 5, -10, l * 12, -10, l * 21, -6, l * 21, 0, l * 11, 2, l * 3, 0, l * 3, -6], '#e5322d', L, 2); c.beginPath(); c.moveTo(l * 4, 0); c.lineTo(l * 20, 0); cheio(c, 0, '#fff', 2.4); }
+  const braco = (l, a, mao) => { c.save(); c.translate(l * 15, -59); c.rotate(a); c.beginPath(); c.roundRect(-4.4, 8, 8.8, 21, 4); cheio(c, p, L, 2); elipse(c, 0, 30, 5.2, 5.2, p, L); if (mao) mao(); forma(c, [-7, -3, 0, -7, 7, -3, 9, 6, 8, 14, 0, 16, -8, 14, -9, 6, -7, -3], '#fff', L, 2); c.restore(); };
+  braco(-1, o.feliz ? 2.4 + sen(t * 9) * .25 : .38 + sen(t * 2) * .05);
+  forma(c, [-17, -61, 0, -67, 17, -61, 18, -44, 17, -30, 0, -26, -17, -30, -18, -44, -17, -61], '#fff', L, 2.2);
+  forma(c, [-17, -40, 0, -43, 17, -40, 20, -24, 17, -8, 10, -5, 3, -8, 2, -20, 0, -26, -2, -20, -3, -8, -10, -5, -17, -8, -20, -24, -17, -40], jeans, L, 2.2);
+  c.beginPath(); c.roundRect(-11.5, -56, 23, 19, 4); cheio(c, jeans, L, 2); c.beginPath(); c.roundRect(-10, -41, 20, 6, 2); cheio(c, jeans); c.beginPath(); c.moveTo(-9, -55); c.lineTo(-13, -64); c.moveTo(9, -55); c.lineTo(13, -64); cheio(c, 0, L, 6.4); cheio(c, 0, js, 3.6); for (const x of [-8.6, 8.6]) elipse(c, x, -53, 1.9, 1.9, '#ffd23b', L);
+  // bolso com tesourinha e lápis, e barra dobrada
+  c.beginPath(); c.moveTo(-14, -31); c.lineTo(-6, -31); c.moveTo(6, -31); c.lineTo(14, -31); for (const l of [-1, 1]) { c.moveTo(l * 5, -11); c.lineTo(l * 17, -13); } cheio(c, 0, js, 2);
+  c.save(); c.translate(3.4, -47.5); morango(c, .72); c.restore();
+  // fita métrica no pescoço
+  c.beginPath(); c.moveTo(-8, -66); c.quadraticCurveTo(-13, -54, -10, -36); c.moveTo(8, -66); c.quadraticCurveTo(14, -52, 11.5, -40); c.lineCap = 'butt'; cheio(c, 0, '#8a5a08', 5.4); cheio(c, 0, '#ffd23b', 3.6); c.setLineDash([1.2, 3]); cheio(c, 0, '#8a5a08', 3.6); c.setLineDash([]);
+  braco(1, o.feliz ? -2.4 - sen(t * 9) * .25 : -.85 - sen(t * 2) * .06, () => { c.save(); c.translate(0, 36); c.rotate(.5); forma(c, [0, 0, -13, -9, -12, 0, -13, 9, 0, 0], '#ff6f91', L, 1.6); forma(c, [0, 0, 13, -9, 12, 0, 13, 9, 0, 0], '#ff6f91', L, 1.6); elipse(c, 0, 0, 3.6, 3.6, '#ffd23b', L); c.restore(); });
+  c.save(); c.translate(0, b); c.rotate(sen(t * 1.3) * .04);
+  c.beginPath(); c.roundRect(-5, -70, 10, 9, 3); cheio(c, p); elipse(c, 0, -86, 22, 21, p, L);
+  // franja repartida de lado e mechas onduladas na frente
+  forma(c, [-9, -106, -22, -103, -29, -88, -27, -74, -31, -62, -27, -52 + ond, -21, -56, -20, -68, -20, -82, -13, -92, -5, -101, -9, -106], H, L, 2); forma(c, [-10, -105, 6, -112, 22, -104, 30, -88, 27, -74, 31, -62, 27, -52 - ond, 21, -56, 20, -68, 21, -80, 15, -90, 4, -97, -10, -105], H, L, 2);
+  c.beginPath(); c.moveTo(-24, -92); c.quadraticCurveTo(-27, -78, -26, -64); c.moveTo(6, -106); c.quadraticCurveTo(22, -102, 25, -86); c.moveTo(25, -76); c.quadraticCurveTo(24, -68, 27, -61); cheio(c, 0, '#7a5144', 2.4);
+  for (const x of [-8, 8.5]) { if (o.feliz || t % 3.6 < .12) { c.beginPath(); c.arc(x, -81, 4, 3.4, 6); cheio(c, 0, L, 2.3); } else { elipse(c, x, -83, 3.1, 4, '#2b1812'); elipse(c, x + 1.1, -84.6, 1.2, 1.3, '#fff'); } c.beginPath(); c.moveTo(x - 4, -90); c.quadraticCurveTo(x, -92.4, x + 4, -90); cheio(c, 0, H, 1.9); }
+  for (const x of [-14, 14]) elipse(c, x, -76, 4, 2.8, '#f58a8a77'); c.beginPath(); c.arc(0, -77.5, 1.8, .3, 2.8); cheio(c, 0, '#cf9270', 1.5);
+  const f = o.fala ? 2 + Math.abs(sen(t * 11)) * 3 : 4; forma(c, [-7.5, -73.6, 0, -72, 7.5, -73.6, 4.5, -71 + f, 0, -70.2 + f, -4.5, -71 + f, -7.5, -73.6], '#a5343c', L, 1.4); c.beginPath(); c.roundRect(-4.6, -72.6, 9.2, 1.9, .8); cheio(c, '#fff');
+  c.restore();
+}
+/* barraquinha do ateliê, base em y=0, uns 190 de largura */
+function atelie(c, t) {
+  const L = '#5b2c0a'; for (const x of [-88, 88]) { c.beginPath(); c.rect(x - 5, -150, 10, 150); cheio(c, '#c98a4b', L, 2.4); }
+  c.beginPath(); c.rect(-84, -146, 168, 146); cheio(c, '#fff0dc', L, 2.4); c.fillStyle = '#ffd9e2'; for (let i = 0; i < 6; i++) c.fillRect(-82 + i * 28, -144, 14, 142);
+  c.beginPath(); c.moveTo(-80, -104); c.quadraticCurveTo(0, -92, 80, -104); cheio(c, 0, '#8a5a3a', 2); // varal com as novidades
+  [[-60, '#e5322d'], [-30, '#ffcb2e'], [30, '#27a19a'], [60, '#8d6fd1']].forEach(([x, q], i) => { c.save(); c.translate(x, -98 + (1 - x * x / 6400) * 6 + 8); c.rotate(sen(t * 1.8 + i) * .12); c.scale(1.25, 1.25); forma(c, [0, 0, -9, -7, -9, 0, -9, 7, 0, 0], q, L, 1.3); forma(c, [0, 0, 9, -7, 9, 0, 9, 7, 0, 0], q, L, 1.3); elipse(c, 0, 0, 3, 3, '#fff', L); c.restore(); });
+  for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(-105 + i * 30, -176); c.lineTo(-75 + i * 30, -176); c.lineTo(-75 + i * 30, -146); c.arc(-90 + i * 30, -146, 15, 0, Math.PI); c.closePath(); cheio(c, i % 2 ? '#fff' : '#ff6f91', L, 2.4); }
+  c.beginPath(); c.roundRect(-84, -206, 168, 34, 9); cheio(c, '#fffaf0', L, 3); c.fillStyle = '#c0264f'; c.font = '900 20px Grandstander, sans-serif'; c.textAlign = 'center'; c.fillText('Ateliê da Gigi', 0, -182); c.textAlign = 'left';
 }
 function tigela(c, q, cor, pets) { // q: quanto falta comer, de 0 a 1
   if (q > 0) { for (let i = 0; i < 9; i++) if (i / 9 < q) elipse(c, -18 + (i * 13 % 37), -20 - (i % 3) * 5 * q, 6, 5, i % 2 ? '#a9632c' : '#8a4a1c', '#4a230c'); pets.slice(0, Math.ceil(pets.length * q)).forEach((k, i) => { c.save(); c.translate(-14 + i * 14, -34); c.scale(.7, .7); petisco(c, k); c.restore(); }); }
@@ -551,6 +597,7 @@ function desenha(c, w, V, cam, fx) {
     if (!ve(q.x - 40, 80) || q.y < cam.y - 90 || q.y > cam.y + V.h + 90) return; const pg = w.pego[i];
     if (q.k === 'mola') { const u = w.mola[i] ? t - w.mola[i] : 9, k = u < .5 ? 1 + sen(u * 30) * .35 * (1 - u * 2) : 1; c.save(); c.translate(q.x, q.y); c.scale(2 - k, k); forma(c, [-10, 0, -7, -14, -9, -24, 0, -20, 9, -24, 7, -14, 10, 0], '#fff0d2', '#6b3614', 2); forma(c, [-32, -20, -30, -46, 0, -47, 30, -46, 32, -20, 0, -13, -32, -20], '#e5322d', '#6d0f10', 2.4); elipse(c, -14, -30, 5, 4, '#fff'); elipse(c, 6, -36, 5.4, 4, '#fff'); elipse(c, 19, -26, 3.6, 3, '#fff'); c.restore(); return; }
     if (pg) return; c.save(); c.translate(q.x, q.y + sen(t * 3 + q.x) * 3);
+    if (q.k === 'osso' && w.fixo.item === 'ima') { const dx = p.x - q.x, dy = p.y - 22 - q.y, d = Math.hypot(dx, dy); if (d < 190) { const f = Math.min(.45, (190 - d) / 190); c.translate(dx * f, dy * f); } }
     if (q.k === 'osso') { c.rotate(-.5 + sen(t * 2 + q.x) * .12); osso(c); } else if (q.k === 'racao') { c.scale(1.05, 1.05); racao(c, t); } else if (q.k === 'pet') { c.globalAlpha = .4; elipse(c, 0, 0, 25, 25, '#fff'); c.globalAlpha = 1; c.rotate(sen(t * 2.4 + q.x) * .15); petisco(c, q.tipo); } else if (q.k === 'pena') { c.globalAlpha = .3; elipse(c, 0, 0, 27 + sen(t * 4) * 2, 27 + sen(t * 4) * 2, '#bfe6ff'); c.globalAlpha = 1; c.rotate(.3); pena(c, '#2a8bf2', '#fff', '#0d2a5e'); } else if (q.k === 'vida') { c.globalAlpha = .55; elipse(c, 0, -2, 30, 30, '#fff'); c.globalAlpha = 1; c.beginPath(); c.arc(0, -2, 30, 0, TAU); cheio(c, 0, '#ff6f91', 3); cabecinha(c, w.p.who, 0, -2, 62, 1); }
     else { c.save(); c.translate(0, 1.7 * T - 3 - sen(t * 3 + q.x) * 3); c.beginPath(); c.roundRect(-34, -20, 68, 22, 5); cheio(c, '#e5322d', '#6d0f10', 2.4); c.beginPath(); c.roundRect(-24, -38, 48, 20, 5); cheio(c, '#2a7de1', '#0d2a5e', 2.4); c.restore(); c.fillStyle = '#ffe48a'; c.globalAlpha = .5; for (let k = 0; k < 8; k++) { c.save(); c.rotate(k * TAU / 8 + t * .5); c.beginPath(); c.moveTo(-5, 0); c.lineTo(0, -62); c.lineTo(5, 0); c.fill(); c.restore(); } c.globalAlpha = 1; c.scale(1.5, 1.5); c.rotate(.2); pena(c, '#ffc62b', '#fff6cc', '#8a5a08'); }
     c.restore();
@@ -571,7 +618,7 @@ function desenha(c, w, V, cam, fx) {
     bicha(outro, R.x + w.off, R.y, R.f, { t: t + 1, fase: p.anda - 1.2, corre: cor && R.on ? 1 : 0, ar: R.on ? 0 : Math.max(-1, Math.min(1, R.vy / 500)), on: R.on, feliz: p.al > 0, fala: w.fala === outro, late: p.lat > 0 && outro === 'benidict', senta: R.on && w.para > 90, rosna: p.rosna, voa: outro === 'benidict' && !R.on && R.vy < -40 && p.who === 'simon' && p.pl, pisca: (t + 1.3) % 3.4 < .12, plana: outro === 'simon' && !R.on && R.vy > 0 });
     if (!(p.inv > 0 && sen(t * 40) > .2)) bicha(p.who, p.x, p.y, p.f, { t, fase: p.anda, corre: p.on ? Math.min(1, Math.abs(p.vx) / 200) : 0, ar: p.on ? 0 : Math.max(-1, Math.min(1, p.vy / 500)), plana: p.pl, dash: p.dash > 0, voa: p.voa, rola: p.rola > 0 ? (.5 - p.rola) / .5 * TAU : 0, senta: p.on && (p.senta > 0 || w.para > 260), rosna: p.rosna, on: p.on, late: p.lat > 0 || (p.dash > 0 && p.who === 'benidict'), feliz: p.al > 0, fala: w.fala === p.who, pisca: t % 3.1 < .12 });
     if (p.rosna && p.lat <= 0) { c.font = '900 17px Grandstander, sans-serif'; c.lineWidth = 4; c.strokeStyle = '#10204a'; c.fillStyle = '#ffcb2e'; const X = p.x + p.f * 26 + sen(t * 50) * 1.5, Y = p.y - 66; c.textAlign = 'center'; c.strokeText('grrr', X, Y); c.fillText('grrr', X, Y); c.textAlign = 'left'; }
-    if (p.who === 'benidict' && !p.on && p.voo < 1.1) { c.beginPath(); c.arc(p.x, p.y - 86, 10, 0, TAU); cheio(c, '#10204a99'); c.beginPath(); c.moveTo(p.x, p.y - 86); c.arc(p.x, p.y - 86, 8, -1.571, -1.571 + TAU * Math.max(0, p.voo) / 1.1); c.closePath(); cheio(c, p.voo > .35 ? '#8fdcf2' : '#ff6f59'); }
+    if (p.who === 'benidict' && !p.on && p.voo < w.fixo.folego) { c.beginPath(); c.arc(p.x, p.y - 86, 10, 0, TAU); cheio(c, '#10204a99'); c.beginPath(); c.moveTo(p.x, p.y - 86); c.arc(p.x, p.y - 86, 8, -1.571, -1.571 + TAU * Math.max(0, p.voo) / w.fixo.folego); c.closePath(); cheio(c, p.voo > .35 ? '#8fdcf2' : '#ff6f59'); }
     if (p.senta > .3) { c.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { const k = (t * .7 + i / 3) % 1; c.globalAlpha = 1 - k; elipse(c, p.x + 20 + i * 5, p.y - 60 - k * 26, 3 + k * 3, 3 + k * 3, '#ffb3c8'); } c.globalAlpha = 1; }
     if (p.lat > 0) { c.strokeStyle = '#fff'; c.lineWidth = 4; for (let i = 0; i < 3; i++) { c.globalAlpha = p.lat * 2; c.beginPath(); c.arc(p.x, p.y - 30, (.4 - p.lat) * 520 + i * 18, 0, TAU); c.stroke(); } c.globalAlpha = 1; }
     if (p.dash > 0) { c.strokeStyle = '#ffffffb0'; c.lineWidth = 4; c.beginPath(); for (const y of [-46, -28, -10]) { c.moveTo(p.x - p.f * 34, p.y + y); c.lineTo(p.x - p.f * (74 - y), p.y + y); } c.stroke(); }

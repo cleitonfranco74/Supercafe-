@@ -27,7 +27,9 @@ h1,h2{margin:0;font-weight:900;line-height:1}
 #pontos button{position:absolute;width:48px;height:48px;padding:3px 0 0;transform:translate(-50%,-50%);border-radius:50%;font-size:21px;background:var(--sol)}#pontos button[aria-pressed=true]{background:var(--verm);color:#fff;box-shadow:0 0 0 4px #fff}#pontos button:disabled{background:#d9d5c6;color:#77735f;cursor:default}
 #mapa section{position:absolute;left:0;right:0;bottom:0;background:var(--papel);border-top:5px solid var(--noite);padding:14px max(16px,calc(50vw - 480px)) 16px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}#mapa section div{flex:1 1 300px}#mapa h2{font-size:25px;color:var(--azul)}#mapa p{margin:4px 0 0}#ir{flex:0 1 auto;font-size:21px;min-height:54px;padding-inline:26px}
 #janta{display:grid;align-items:end;padding:0}#janta>div{background:var(--papel);border-top:5px solid var(--noite);padding:16px max(16px,calc(50vw - 340px)) 20px;display:grid;gap:12px}#janta p{margin:0;font-size:clamp(17px,2.4vw,21px);min-height:2.8em}#nhac{font-size:27px;min-height:62px}
-@media(max-width:560px){#ir{flex:1 1 100%}#mapa section div{flex-basis:100%;min-height:78px}}
+#loja0{font-size:18px;min-height:54px;background:#ffb3c8}
+#loja{display:grid;align-items:end;padding:0}#loja>div{background:var(--papel);border-top:5px solid var(--noite);padding:12px max(14px,calc(50vw - 380px)) 16px;display:grid;gap:10px}#loja p{margin:0;font-size:clamp(16px,2.3vw,20px);min-height:2.8em}#lItens{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#lItens button{padding:7px 4px;font-size:15px;line-height:1.15;min-height:58px}#lItens small{display:block;font-size:13px;margin-top:3px;opacity:.85}#lItens button[aria-pressed=true]{background:var(--sol);box-shadow:0 0 0 3px var(--noite)}#lPega{font-size:20px;min-height:52px}#lVolta{position:absolute;left:14px;top:12px}#lSaldo{position:absolute;right:14px;top:12px;background:var(--papel);border:3px solid var(--noite);border-radius:14px;padding:9px 14px}
+@media(max-width:560px){#lItens{grid-template-columns:1fr 1fr}#ir{flex:1 1 55%;padding-inline:8px}#loja0{flex:1 1 38%;padding-inline:4px;font-size:16px}#mapa section div{flex-basis:100%;min-height:78px}}
 .lin{display:flex;gap:8px}.lin button{flex:1;padding-inline:2px;font-size:clamp(13px,3.6vw,15px)}#cena .lin button{font-size:16px}
 @media(orientation:landscape) and (max-height:620px),(min-aspect-ratio:13/10){#capa{grid-template-rows:auto 1fr;grid-template-columns:minmax(320px,46%) 1fr;align-content:center}#capa h1{text-align:left;font-size:clamp(30px,min(5.5vw,12vh),72px);grid-column:1;align-self:end}#capa section{grid-row:2;grid-column:1;margin:0;align-self:start}}
 .jan{display:grid;background:#10204ab8}.jan>div{margin:auto;width:100%;max-width:520px;background:var(--papel);border:4px solid var(--noite);border-radius:22px;padding:20px;display:grid;gap:12px}
@@ -43,7 +45,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-l
 .pad button.on{transform:scale(.92);opacity:1}
 @media(hover:hover) and (pointer:fine){.pad{display:none}}
 @media(prefers-reduced-motion:reduce){.pad button.on{transform:none}}
-@media(max-height:460px){#capa{padding:8px 16px}#capa h1{font-size:30px}#capa section{padding:9px 12px}#jogar{min-height:46px;font-size:21px}#jogar{margin-bottom:8px}#mapa header{padding-top:6px}#mapa section{padding-block:7px 8px;flex-wrap:nowrap}#mapa h2{font-size:20px}#mapa p{font-size:14px;margin:0;line-height:1.25}#ir{font-size:17px;min-height:46px;padding-inline:16px}#janta>div{grid-template-columns:1fr auto;align-items:center;padding-block:9px 10px}#janta p{font-size:16px;min-height:0}#nhac{font-size:20px;min-height:48px}.lin button{font-size:13px;min-height:44px}.jan{padding:8px}.jan>div{padding:12px 16px;gap:8px}#cena p{min-height:2.8em}#cena>div{padding-block:10px 12px}}
+@media(max-height:460px){#loja>div{padding-block:7px 8px;gap:6px}#loja p{min-height:0;font-size:15px}#lItens button{min-height:46px;font-size:13px;padding:4px}#lItens small{font-size:12px;margin:0}#lPega{min-height:42px;font-size:17px}#loja0{min-height:46px;font-size:15px}#capa{padding:8px 16px}#capa h1{font-size:30px}#capa section{padding:9px 12px}#jogar{min-height:46px;font-size:21px}#jogar{margin-bottom:8px}#mapa header{padding-top:6px}#mapa section{padding-block:7px 8px;flex-wrap:nowrap}#mapa h2{font-size:20px}#mapa p{font-size:14px;margin:0;line-height:1.25}#ir{font-size:17px;min-height:46px;padding-inline:16px}#janta>div{grid-template-columns:1fr auto;align-items:center;padding-block:9px 10px}#janta p{font-size:16px;min-height:0}#nhac{font-size:20px;min-height:48px}.lin button{font-size:13px;min-height:44px}.jan{padding:8px}.jan>div{padding:12px 16px;gap:8px}#cena p{min-height:2.8em}#cena>div{padding-block:10px 12px}}
 </style></head><body>
 <canvas id="tela" aria-label="Terra dos Tangarás, jogo de plataforma"></canvas>
 
@@ -60,8 +62,10 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-l
 <div id="mapa" class="tela" hidden>
   <header><button id="mVolta">Voltar</button><h1>Mapa da aventura</h1></header>
   <div id="pontos" role="group" aria-label="Fases"></div>
-  <section><div><h2 id="mNome"></h2><p id="mTxt"></p></div><button id="ir" class="forte">Entrar na fase</button></section>
+  <section><div><h2 id="mNome"></h2><p id="mTxt"></p></div><button id="loja0">Ateliê da Gigi</button><button id="ir" class="forte">Entrar na fase</button></section>
 </div>
+
+<div id="loja" class="tela" hidden><div><p id="lTxt"></p><div id="lItens" role="group" aria-label="Acessórios"></div><div class="lin"><button id="lPega" class="forte"></button></div></div><button id="lVolta">Voltar ao mapa</button><b id="lSaldo"></b></div>
 
 <div id="janta" class="tela" hidden><div><p id="jTxt"></p><button id="nhac" class="forte">Nhac!</button></div></div>
 

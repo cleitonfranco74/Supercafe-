@@ -173,10 +173,11 @@ const FASES = [
 
 // a ração entra pela posição final, na segunda e na última parte de cada fase
 const RACAO = [[[64, 5], [109, 4]], [[56, 2], [121.4, 3]], [[48, 1], [95, 2]], [[67, 1], [119.3, 2], [157, 1]], [[20, 38.6]], [[54, 3], [99.9, 2], [143, 3]], [[23, 1]]];
-function criaMundo(n, facil, ponto) {
+// item: acessório do Ateliê da Gigi (morango: +1 vida; vento: mais fôlego e planeio; ima: atrai ossinhos; estrela: escudo nos totens)
+function criaMundo(n, facil, ponto, item) {
   const F = FASES[n], b = construtor(); F.faz(b);
   for (const [x, h] of RACAO[n]) b.L.it.push({ k: 'racao', x: (x + .5) * T, y: -(h + .55) * T });
-  const L = b.L, w = { fixo: { n, F, L, cxs: L.sol.filter(s => s.cx), maxHp: facil ? 5 : 3, facil } };
+  const L = b.L, w = { fixo: { n, F, L, cxs: L.sol.filter(s => s.cx), maxHp: (facil ? 5 : 3) + (item === 'morango' ? 1 : 0), facil, item, folego: item === 'vento' ? 1.75 : 1.1 } };
   w.t = 0; w.tick = 0; w.ossos = 0; w.penas = [0, 0, 0]; w.quedas = 0; w.cp = -1; w.venceu = 0; w.tr = 0;
   w.quebra = {}; w.usou = {}; w.pego = {}; w.bar = []; w.ev = [];
   w.mov = L.mov.map(m => ({ x: m.x0, y: m.y0, c: -1, on: 1 }));
@@ -294,7 +295,7 @@ function passo(w, e) {
   if (!dir || dir * p.vx < 0) p.corr = 0; else if (p.on) p.corr += DT;
   if (p.kj <= 0) { if (dir) p.f = dir; const alvo = p.rola > 0 ? p.f * 430 : dir * (p.corr > .7 ? 335 : 275), ac = (p.on ? (L.sabao.some(q => p.x > q.x && p.x < q.x + q.w && Math.abs(p.y - q.y) < 4) ? 420 : 2600) : 1900) * DT; p.vx += Math.max(-ac, Math.min(ac, alvo - p.vx)); }
   if (e.pulo) p.buf = .12;
-  if (p.on) { p.coy = .1; p.ar = 1; p.voo = 1.1; p.voa = 0; }
+  if (p.on) { p.coy = .1; p.ar = 1; p.voo = w.fixo.folego; p.voa = 0; }
   // Benidict: apertar o pulo de novo no ar gira a cauda e ele voa enquanto tiver fôlego
   if (e.pulo && !p.on && p.coy <= 0 && p.who === 'benidict' && p.voo > 0) { p.voa = 1; p.sobe = 0; w.ev.push('voo'); }
   if (p.buf > 0 && p.coy > 0) { p.vy = -830; p.on = 0; p.coy = p.buf = 0; p.m = -1; p.dash = 0; p.sobe = 1; w.ev.push('pulo'); }
@@ -308,7 +309,7 @@ function passo(w, e) {
   if (p.voa) { if (e.segura && p.who === 'benidict' && p.voo > 0 && p.dash <= 0) { p.voo -= DT; p.vy += (-205 - p.vy) * Math.min(1, 14 * DT); } else p.voa = 0; }
   // planar, bruma e jatos
   p.pl = p.who === 'simon' && e.segura && !p.on && p.vy > 0 && p.dash <= 0 ? 1 : 0;
-  if (p.pl) p.vy = Math.min(p.vy, 105);
+  if (p.pl) p.vy = Math.min(p.vy, w.fixo.item === 'vento' ? 76 : 105);
   if (p.who === 'simon' && e.segura && !p.on) for (const b of L.bruma) if (p.x > b.x && p.x < b.x + b.w && p.y > b.y0 && p.y < b.y1) { p.vy = Math.max(p.vy - 3000 * DT, Math.min(p.vy, -290)); p.pl = 1; }
   for (const j of L.jato) if ((w.t / j.per + j.ph) % 1 < .42 && p.x > j.x - 8 && p.x < j.x + j.w + 8 && p.y > j.y0 && p.y - H < j.y1) { if (j.dano) { if (p.inv <= 0) w.ev.push('splash'); fere(w, p.x < j.x + j.w / 2 ? -1 : 1); } else p.vy = Math.min(p.vy + 3400 * DT, 700); }
   for (const v of L.vento) if ((w.t / v.per + v.ph) % 1 < .5 && p.dash <= 0 && p.x > v.x && p.x < v.x + v.w && p.y > v.y0 && p.y - H < v.y1) p.x += v.f * (p.pl ? 1.5 : 1) * DT;
@@ -342,12 +343,12 @@ function passo(w, e) {
   for (let i = 0; i < L.it.length; i++) {
     const q = L.it[i]; if (w.pego[i]) continue; const dx = q.x - p.x, dy = q.y - (p.y - 22);
     if (q.k === 'mola') { if (Math.abs(dx) < 34 && p.vy > 0 && p.y > q.y - 26 && y0 <= q.y - 10) { p.vy = -1130; p.on = 0; p.ar = 1; p.sobe = 0; p.dash = 0; w.mola[i] = w.t; w.ev.push('mola'); } else if (Math.abs(dx) < 26 && p.on && Math.abs(p.y - q.y) < 4 && p.dash <= 0) { p.vy = -1130; p.on = 0; p.sobe = 0; w.mola[i] = w.t; w.ev.push('mola'); } continue; }
-    if (Math.abs(dx) < (q.k === 'fim' ? 44 : 34) && Math.abs(dy) < (q.k === 'fim' ? 80 : 38)) {
+    if (Math.abs(dx) < (q.k === 'fim' ? 44 : 34) && Math.abs(dy) < (q.k === 'fim' ? 80 : 38) || (q.k === 'osso' && w.fixo.item === 'ima' && Math.hypot(dx, dy) < 115)) {
       if ((q.k === 'vida' || q.k === 'racao') && p.hp >= w.fixo.maxHp) continue;
-      w.pego[i] = w.t; if (q.k === 'osso') { w.ossos++; w.ev.push('osso'); } else if (q.k === 'pena') { w.penas[q.i] = 1; w.ev.push('pena'); } else if (q.k === 'pet') { w.pet++; w.ev.push('pet'); } else if (q.k === 'racao') { p.hp = w.fixo.maxHp; p.voo = 1.1; w.ev.push('racao'); } else if (q.k === 'vida') { p.hp++; w.ev.push('vida'); } else { w.venceu = DT; p.vx = 0; w.ev.push('fim'); }
+      w.pego[i] = w.t; if (q.k === 'osso') { w.ossos++; w.ev.push('osso'); } else if (q.k === 'pena') { w.penas[q.i] = 1; w.ev.push('pena'); } else if (q.k === 'pet') { w.pet++; w.ev.push('pet'); } else if (q.k === 'racao') { p.hp = w.fixo.maxHp; p.voo = w.fixo.folego; w.ev.push('racao'); } else if (q.k === 'vida') { p.hp++; w.ev.push('vida'); } else { w.venceu = DT; p.vx = 0; w.ev.push('fim'); }
     }
   }
-  for (let i = 0; i < L.cp.length; i++) if (i > w.cp && Math.abs(L.cp[i].x - p.x) < 40 && Math.abs(L.cp[i].y - p.y) < 70) { w.cp = i; p.hp = Math.min(w.fixo.maxHp, p.hp + 1); w.ev.push('cp'); }
+  for (let i = 0; i < L.cp.length; i++) if (i > w.cp && Math.abs(L.cp[i].x - p.x) < 40 && Math.abs(L.cp[i].y - p.y) < 70) { w.cp = i; p.hp = Math.min(w.fixo.maxHp, p.hp + 1); if (w.fixo.item === 'estrela') p.esc = 7; w.ev.push('cp'); }
   // bichos
   for (let i = 0; i < w.en.length; i++) {
     const q = w.en[i], E = L.en[i]; if (q.morto) continue; if (Math.abs(q.x - p.x) > 1400) continue;

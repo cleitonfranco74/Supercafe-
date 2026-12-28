@@ -85,30 +85,29 @@ const Som = (() => {
     ef(n) { if (A && A.state === 'running' && !mudo && E[n]) E[n](A.currentTime); },
     muda(v) { mudo = v; if (A) mestre.gain.setTargetAtTime(v ? 0 : .9, A.currentTime, .05); if (v) Voz.cala(); },
     get mudo() { return mudo; },
+    abre(b64, ok) { if (!A) return; const t = atob(b64), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); A.decodeAudioData(u.buffer, ok, () => {}); },
+    grava(b) { const o = A.createBufferSource(), g = A.createGain(); o.buffer = b; g.gain.value = 1; o.connect(g).connect(mestre); o.start(); return o; }, // voz sai limpa, sem o filtro da música
     abaixa(s) { if (A) { const g = musica.gain, t = A.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(.11, t, .1); g.setTargetAtTime(.3, t + s, .4); } },
     // murmúrio: uma notinha redonda por sílaba, no tom de cada personagem
     murmura(texto, tom) { if (!A || A.state !== 'running' || mudo) return 0; const n = Math.min(26, Math.ceil(texto.length / 3.4)), q = A.currentTime + .03; murm.forEach(g => g.gain.setTargetAtTime(0, q, .03)); const g = A.createGain(); g.connect(saida); murm = [g]; for (let i = 0; i < n; i++) if (i % 7 !== 6) { const h = tom * (1 + Math.sin(texto.charCodeAt(i * 3 % texto.length) * 1.7) * .16); nota(h, q + i * .105, .07, 'sine', .15, g, h * (i > n - 3 && texto.endsWith('?') ? 1.3 : .94)); } return n * .105; }
   };
 })();
 
-/* Vozes: usa a fala em português do próprio aparelho, com tom e ritmo de cada um. Sem ela, um murmúrio musical. */
+/* Vozes gravadas (vozes.js: "quem|fala" -> [segundos, mp3 em base64]). Enquanto não carregam, ou se faltar alguma, um murmúrio musical. */
 const Voz = (() => {
-  const S = window.speechSynthesis, F = window.SpeechSynthesisUtterance; let on = true, vz = [], solta = false;
-  // tom, ritmo, nota do murmúrio, voz feminina
-  const Q = { 'Simon': [.7, .98, 190], 'Benidict': [1.45, 1.12, 390], 'Mau-Miau': [.35, .86, 125], 'Don Mau-Miau': [.35, .86, 125], 'Croissant': [1.2, 1.04, 290], 'Monsieur Croissant': [1.2, 1.04, 290], 'Nico': [.5, .92, 105], 'Tia Paula': [1.12, 1, 330, 1], 'Benício': [1.7, 1.08, 470], '': [1, 1, 240, 1] };
-  const le = () => { try { vz = S.getVoices().filter(v => /^pt/i.test(v.lang)); vz.sort((a, b) => (/br/i.test(b.lang) - /br/i.test(a.lang)) || (b.localService - a.localService)); } catch (e) { vz = []; } };
-  if (S && F) { le(); try { S.addEventListener('voiceschanged', le); } catch (e) {} }
-  const cala = () => { try { if (S) S.cancel(); } catch (e) {} };
+  let on = true, pedida = '', tocando = null, foi = false; const pronta = new Map();
+  const NOTA = { 'Simon': 190, 'Benidict': 390, 'Mau-Miau': 125, 'Don Mau-Miau': 125, 'Croissant': 290, 'Monsieur Croissant': 290, 'Nico': 105, 'Tia Paula': 330, 'Benício': 470, 'Gigi': 430, '': 240 }, acha = k => self.VOX && self.VOX[k];
+  const cala = () => { pedida = ''; if (tocando) { try { tocando.stop(); } catch (e) {} tocando = null; } };
   return {
-    cala,
-    get ligada() { return on; }, liga(v) { on = v; if (!v) cala(); },
-    // o iPhone só libera a voz depois de um toque na tela
-    acorda() { if (solta || !S || !F) return; solta = true; try { const u = new F(' '); u.volume = 0; S.speak(u); } catch (e) {} },
+    cala, liga(v) { on = v; if (!v) cala(); },
+    // só baixa as vozes depois do primeiro toque, para a capa abrir na hora
+    acorda() { if (foi) return; foi = true; const s = document.createElement('script'); s.src = 'vozes.js'; s.async = true; document.head.append(s); },
+    segundos(quem, texto) { const v = on && !Som.mudo && acha(quem + '|' + texto); return v ? v[0] : 0; },
     fala(quem, texto) {
-      if (!on || Som.mudo) return; const q = Q[quem] || [1.3, 1.05, 350]; cala(); if (S && !vz.length) le();
-      const v = vz.find(x => x.localService && q[3] && /luciana|francisca|maria|joana|female|femin/i.test(x.name)) || vz.find(x => !q[3] && /felipe|daniel|ant[oô]nio|male|mascul/i.test(x.name) && !/female/i.test(x.name)) || vz[0];
-      if (v) try { const u = new F(texto); u.voice = v; u.lang = v.lang; u.pitch = q[0]; u.rate = q[1]; u.volume = .9; S.speak(u); Som.abaixa(texto.length * .068 / q[1]); return; } catch (e) {}
-      Som.abaixa(Som.murmura(texto, q[2]));
+      cala(); if (!on || Som.mudo) return; const k = quem + '|' + texto, v = acha(k); if (!v) { Som.abaixa(Som.murmura(texto, NOTA[quem] || 350)); return; }
+      pedida = k; const vai = b => { if (pedida === k) { tocando = Som.grava(b); Som.abaixa(v[0]); } };
+      if (pronta.has(k)) return vai(pronta.get(k));
+      Som.abre(v[1], b => { if (pronta.size > 24) pronta.delete(pronta.keys().next().value); pronta.set(k, b); vai(b); });
     }
   };
 })();
