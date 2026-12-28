@@ -529,16 +529,18 @@ function capa(){boil=1;n=40;T=1.2;lines=[];g.save();g.scale(PW/W,PW/W);const HH=
 function pinta(k,p){naTela(k,()=>{g.setTransform(1,0,0,1,0,0);if(p==0)return capa();g.fillStyle='#fff';g.fillRect(0,0,PW,PH);
  if(p==LIVRO.cor.n-1){g.fillStyle='#ffd21f';g.fillRect(0,0,PW,PH);boil=1;n=9;T=1;lines=[];mug('cafe',400,640,2.2,{eyes:'happy',mouth:'grin',arm:[46,-70],back:[-40,-60]});txt('FIM DA PARTE 1',400,200,100,'#d8152c',LON);txt('Design by author',400,840,42);txt('Benício',400,895,52);txt('Copyright © 2026',400,1010,36);txt('Todos os direitos reservados',400,1055,36);return}
  for(let i=0;i<2;i++){const[c,t]=QUADROS[p*2-2+i],m=g;g=quadro.getContext('2d');frame(cena(c).t+t);g=m;g.setTransform(1,0,0,1,0,0);g.drawImage(quadro,30,24+i*568,740,555)}txt(p,400,1176,34)})}
-function folha(p){const e=document.createElement('div');e.className='folha';if(p<0||p>=LIVRO[tipo].n){e.classList.add('vazia');return e}
- const id=tipo+p;let f=pronto.get(id);if(!f){if(tipo=='cor'){f=document.createElement('canvas');f.width=PW;f.height=PH;pinta(f,p)}else{f=new Image;f.src='original/'+String(p+1).padStart(2,'0')+'.jpg'}pronto.set(id,f);if(pronto.size>12)pronto.delete(pronto.keys().next().value)}
- if(tipo=='cor'){const k=document.createElement('canvas');k.width=PW;k.height=PH;k.getContext('2d').drawImage(f,0,0);k.setAttribute('role','img');k.setAttribute('aria-label',LIVRO.cor.alt(p));e.append(k)}else{const m=f.cloneNode();m.alt=LIVRO.original.alt(p);m.draggable=false;e.append(m)}return e}
+// páginas que saíram da tela devolvem a memória na hora: o iPhone só aguenta poucas telas grandes
+const telas=new Set(),zera=k=>{if(k&&k.getContext)k.width=k.height=0},limpa=()=>{for(const k of telas)if(!k.isConnected){zera(k);telas.delete(k)}};
+function folha(p,so){const e=document.createElement('div');e.className='folha';if(p<0||p>=LIVRO[tipo].n){e.classList.add('vazia');return e}
+ const id=tipo+p;let f=pronto.get(id);if(!f){if(tipo=='cor'){f=document.createElement('canvas');f.width=PW;f.height=PH;pinta(f,p)}else{f=new Image;f.src='original/'+String(p+1).padStart(2,'0')+'.jpg'}pronto.set(id,f);if(pronto.size>6){const v=pronto.keys().next().value;zera(pronto.get(v));pronto.delete(v)}}if(so)return;
+ if(tipo=='cor'){const k=document.createElement('canvas');k.width=PW;k.height=PH;k.getContext('2d').drawImage(f,0,0);telas.add(k);k.setAttribute('role','img');k.setAttribute('aria-label',LIVRO.cor.alt(p));e.append(k)}else{const m=f.cloneNode();m.alt=LIVRO.original.alt(p);m.draggable=false;e.append(m)}return e}
 // no modo duplo, pg é sempre a página da direita ou a capa: par 0 | 1-2 | 3-4 ...
 const esq=()=>pg?pg%2?pg:pg-1:-1,passo=d=>duplo?(d>0?(pg?esq()+2:1):(esq()<=1?0:esq()-2)):pg+d;
 const cabe=p=>p>=0&&p<LIVRO[tipo].n;
 function monta(){const L=$('livro');L.className=duplo?'duplo':'';L.replaceChildren(...(duplo?[folha(pg?esq():-1),folha(pg?esq()+1:0)]:[folha(pg)]));const N=LIVRO[tipo].n,a=duplo&&pg?esq():pg,b=duplo&&pg&&cabe(a+1)?a+1:a;
  $('onde').textContent=a==0?'Capa':`Página${b>a?'s':''} ${a}${b>a?' e '+b:''} de ${N-1}`;$('ant').disabled=!cabe(passo(-1))||pg==0;$('prox').disabled=!cabe(passo(1));
- setTimeout(()=>{if(!$('gibi').hidden&&!virando)for(const p of[b+1,b+2])if(cabe(p))folha(p)},250)}
-function vira(d){if(virando){virando.finish();return}const alvo=passo(d);if(!cabe(alvo)||(d<0&&pg==0))return;const L=$('livro'),velho=[...L.children],de=pg;pg=alvo;
+ setTimeout(()=>{if(!$('gibi').hidden&&!virando)for(const p of[b+1,b+2])if(cabe(p))folha(p,1)},250)}
+function vira(d){if(virando){virando.finish();return}limpa();const alvo=passo(d);if(!cabe(alvo)||(d<0&&pg==0))return;const L=$('livro'),velho=[...L.children],de=pg;pg=alvo;
  const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;if(calmo||!L.animate){monta();return}
  const gira=document.createElement('div');gira.className='gira';let de1,ate;
  if(duplo){monta();const[ne,nd]=[...L.children];
@@ -546,8 +548,8 @@ function vira(d){if(virando){virando.finish();return}const alvo=passo(d);if(!cab
   else{gira.append(velho[0],nd.cloneNode(true));copia(nd,gira.lastChild);nd.replaceWith(velho[1]);gira.classList.add('esq');de1=0;ate=180;gira.fim=nd}
   gira.lastChild.classList.add('verso')}
  else{monta();const nova=L.firstChild;if(d>0){gira.append(velho[0]);de1=0;ate=-115}else{L.replaceChildren(velho[0]);gira.append(nova);de1=-115;ate=0}gira.classList.add('dir')}
- L.append(gira);passar();const a=virando=gira.animate([{transform:`rotateY(${de1}deg)`},{transform:`rotateY(${ate}deg)`}],{duration:620,easing:'cubic-bezier(.45,.05,.35,1)'});a.onfinish=()=>{virando=null;monta()}}
-const copia=(a,b)=>{const x=a.querySelector('canvas'),y=b.querySelector('canvas');if(x)y.getContext('2d').drawImage(x,0,0)};
+ L.append(gira);passar();const a=virando=gira.animate([{transform:`rotateY(${de1}deg)`},{transform:`rotateY(${ate}deg)`}],{duration:620,easing:'cubic-bezier(.45,.05,.35,1)'});a.onfinish=()=>{virando=null;monta();limpa()}}
+const copia=(a,b)=>{const x=a.querySelector('canvas'),y=b.querySelector('canvas');if(x){y.getContext('2d').drawImage(x,0,0);telas.add(y)}};
 function passar(){if(vol&&ac)for(let i=0;i<5;i++)tone(ac,ac.destination,ac.currentTime+i*.035,'triangle',900-i*90,300,.06,.03)}
 const ligaSom=()=>{lendo=true;try{ac=ac||new AudioContext();destrava()}catch(e){}};
 let x0=null,arrasto=false;$('livro').onpointerdown=e=>{x0=e.clientX;arrasto=false};$('livro').onpointerup=e=>{if(x0!=null&&Math.abs(e.clientX-x0)>40){arrasto=true;ligaSom();vira(e.clientX<x0?1:-1)}x0=null};
@@ -555,11 +557,11 @@ $('livro').onclick=e=>{if(arrasto){arrasto=false;return}ligaSom();const r=$('liv
 $('ant').onclick=()=>{ligaSom();vira(-1)};$('prox').onclick=()=>{ligaSom();vira(1)};
 addEventListener('keydown',e=>{if($('gibi').hidden||e.target.matches('input'))return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();vira(d)}});
 for(const t of['cor','original'])$('t-'+t).onclick=()=>{if(virando)virando.finish();tipo=t;pg=0;for(const q of['cor','original'])$('t-'+q).setAttribute('aria-pressed',q==t);monta()};
-function modo(m,h){const l=m=='gibi';set(false);$('gibi').hidden=!l;$('filme').hidden=l;$('m-gibi').setAttribute('aria-pressed',l);$('m-filme').setAttribute('aria-pressed',!l);if(l)medir(1);if(h)try{history.replaceState(null,'',l?'#gibi':'#desenho')}catch(e){}}
+function modo(m,h){const l=m=='gibi';set(false);$('gibi').hidden=!l;$('filme').hidden=l;$('m-gibi').setAttribute('aria-pressed',l);$('m-filme').setAttribute('aria-pressed',!l);if(l)medir(1);else{if(virando){virando.onfinish=null;virando.cancel();virando=null}$('livro').replaceChildren();limpa();pronto.forEach(zera);pronto.clear()}if(h)try{history.replaceState(null,'',l?'#gibi':'#desenho')}catch(e){}}
 $('m-gibi').onclick=()=>modo('gibi',1);$('m-filme').onclick=()=>modo('filme',1);
 function medir(f){const d=$('gibi').clientWidth>=700;if(d!==duplo||f){duplo=d;if(virando){virando.onfinish=null;virando.cancel();virando=null}monta()}}
 const olho=new ResizeObserver(()=>{if(!$('gibi').hidden)medir()});olho.observe(document.querySelector('main'));
 const rota=()=>{if(location.hash=='#gibi')modo('gibi');else if(location.hash=='#desenho')modo('filme')};addEventListener('hashchange',rota);
-document.fonts?.ready.then(()=>{pronto.clear();if(!$('gibi').hidden)monta()});rota();
+document.fonts?.ready.then(()=>{pronto.forEach(zera);pronto.clear();if(!$('gibi').hidden)monta()});rota();
 }
 </script></body></html>
