@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<title>As Aventuras de Simon e Beni</title>
+<title>As Aventuras de Simon e Benny</title>
 <meta name="claude:search" content="Jogo de plataforma em português com dois shih tzus, pai e filho, que atravessam a Terra dos Tangarás e enfrentam um gato angorá chefão e seus capangas. São sete fases ilustradas, com barris, petshop, bosque, Pantanal, cachoeira, floresta e um castelo na Itália. Um mapa ilustrado liga as fases, e cada uma termina com um jantar na casa da Tia Paula. Joga-se no teclado ou com botões na tela, trocando de cachorro para usar cabeçada ou planar.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800;900&display=swap">
@@ -18,7 +18,7 @@ h1,h2{margin:0;font-weight:900;line-height:1}
 .tela{position:fixed;inset:0;overflow:auto;padding:16px}
 #abre{overflow:hidden}#pulaA{position:absolute;top:16px;right:16px}#inicioA{position:absolute;left:50%;bottom:max(7vh,20px);transform:translateX(-50%);font-size:25px;min-height:62px;min-width:220px}
 #capa{display:grid;grid-template-rows:auto 1fr auto;gap:8px}
-#capa h1{font-size:clamp(38px,9.5vw,78px);color:#fff;-webkit-text-stroke:9px var(--noite);paint-order:stroke fill;text-align:center;padding-top:6px}
+#capa h1{font-size:clamp(34px,8.8vw,74px);color:#fff;-webkit-text-stroke:9px var(--noite);paint-order:stroke fill;text-align:center;padding-top:6px;white-space:nowrap}
 #capa h1 small,#capa h1 em{display:block;font-style:normal;font-size:.55em}#capa h1 em{font-size:.38em;-webkit-text-stroke-width:6px;margin-top:.25em}#capa h1{color:var(--sol)}#capa h1 small,#capa h1 em{color:#fff}
 #capa section{grid-row:3;width:100%;max-width:600px;margin:auto;background:var(--papel);border:4px solid var(--noite);border-radius:22px;padding:14px}
 #jogar{width:100%;font-size:25px;min-height:58px}
@@ -29,7 +29,7 @@ h1,h2{margin:0;font-weight:900;line-height:1}
 #janta{display:grid;align-items:end;padding:0}#janta>div{background:var(--papel);border-top:5px solid var(--noite);padding:16px max(16px,calc(50vw - 340px)) 20px;display:grid;gap:12px}#janta p{margin:0;font-size:clamp(17px,2.4vw,21px);min-height:2.8em}#nhac{font-size:27px;min-height:62px}
 @media(max-width:560px){#ir{flex:1 1 100%}#mapa section div{flex-basis:100%;min-height:78px}}
 .lin{display:flex;gap:8px}.lin button{flex:1;padding-inline:2px;font-size:clamp(13px,3.6vw,15px)}#cena .lin button{font-size:16px}
-@media(orientation:landscape) and (max-height:620px),(min-aspect-ratio:13/10){#capa{grid-template-rows:auto 1fr;grid-template-columns:minmax(320px,46%) 1fr;align-content:center}#capa h1{text-align:left;font-size:clamp(34px,min(6.4vw,12vh),80px);grid-column:1;align-self:end}#capa section{grid-row:2;grid-column:1;margin:0;align-self:start}}
+@media(orientation:landscape) and (max-height:620px),(min-aspect-ratio:13/10){#capa{grid-template-rows:auto 1fr;grid-template-columns:minmax(320px,46%) 1fr;align-content:center}#capa h1{text-align:left;font-size:clamp(30px,min(5.5vw,12vh),72px);grid-column:1;align-self:end}#capa section{grid-row:2;grid-column:1;margin:0;align-self:start}}
 .jan{display:grid;background:#10204ab8}.jan>div{margin:auto;width:100%;max-width:520px;background:var(--papel);border:4px solid var(--noite);border-radius:22px;padding:20px;display:grid;gap:12px}
 .jan h2{font-size:32px;color:var(--azul)}.jan p{margin:0}
 .jan dl{line-height:1.25;margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 14px}.jan dt{font-weight:800;color:var(--verm)}.jan dd{margin:0}
@@ -50,7 +50,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-l
 <div id="abre" class="tela" hidden><button id="pulaA">Pular</button><button id="inicioA" class="forte">Começar</button></div>
 
 <div id="capa" class="tela" hidden>
-  <h1><small>As Aventuras de</small> Simon e Beni <em>na Terra dos Tangarás</em></h1>
+  <h1><small>As Aventuras de</small> Simon e Benny <em>na Terra dos Tangarás</em></h1>
   <section>
     <button id="jogar" class="forte">Jogar</button>
     <div class="lin"><button id="nivel"></button><button id="ajuda">Como jogar</button><button id="hist">História</button><button id="quem">Quem é quem</button></div>

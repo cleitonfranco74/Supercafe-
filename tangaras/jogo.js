@@ -79,7 +79,7 @@ const CENAS = {
   inicio: [['ladeira', '', 'Todo amanhecer, na Terra dos Tangarás, um povo de passarinhos azuis dança em fila para acordar a mata.', 'danca'], ['castelo', '', 'Mas, em um castelo na Itália, vive um chefão: o Gato Mau-Miau, um angorá grandão que fala baixo e manda alto. Por ordem dele, as seis penas douradas da dança desapareceram.', 'gato'], ['castelo', 'Mau-Miau', 'Nico, largue essa pizza. Croissant, saia desse museu. Ninguém dança sem beijar a minha pata. Cuidem disso.', 'bando'], ['ladeira', 'Benidict', 'Um gato fez isso? Cadê ele? Eu resolvo agora!', 'duo', 'b'], ['ladeira', 'Simon', 'Você puxou a mim na coragem, filho. Falta puxar no juízo. Pegue o seu osso, porque eu tenho um plano.', 'duo', 's']],
   quem: [
     ['ladeira', 'Simon', 'O pai. É mais velho, marrento e estrategista: pensa antes de agir. Plana com as orelhas e, com o latido de mestre, faz os bichos dormirem.', 'um', 'simon'],
-    ['ladeira', 'Benidict', 'O filho, Beni para os amigos. É brigão e encrenqueiro, mas tem um coração enorme. Voa por alguns instantes girando a cauda e, com a cabeçada, quebra caixas e devolve barris.', 'um', 'benidict'],
+    ['ladeira', 'Benidict', 'O filho, Benny para os amigos. É brigão e encrenqueiro, mas tem um coração enorme. Voa por alguns instantes girando a cauda e, com a cabeçada, quebra caixas e devolve barris.', 'um', 'benidict'],
     ['bosque', 'Os Tangarás', 'O povo de passarinhos azuis de topete vermelho que vive na mata. Acordam a floresta com sua dança e dão conselhos pelo caminho. Pare perto deles para ouvi-los.', 'danca'],
     ['pantanal', 'Benício', 'O melhor amigo dos dois. Chega voando em sua pipa quando a situação aperta: traz uma vida, um escudo e faz os bichos dormirem.', 'um', 'benicio'],
     ['ladeira', 'Tia Paula', 'A dona de Simon e Benidict, e quem mais ama essa dupla. Ao fim de cada fase, espera os dois em casa com carinho e a tigela cheia.', 'um', 'paula'],
@@ -109,7 +109,7 @@ function camera(ja) {
 }
 const solta1 = (k, n, x, y, cor, f) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = f * (.4 + Math.random()); fx.push({ k, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - f * .5, v: .4 + Math.random() * .5, a, r: 4 + Math.random() * 7, cor: Array.isArray(cor) ? cor[i % cor.length] : cor }); } if (fx.length > 160) fx.splice(0, fx.length - 160); };
 const PLANOS = ['Primeiro eu venço, depois eu luto. Não, espera...', 'Segundo os meus cálculos, dois mais dois é peixe!', 'Agora vocês estão cercados por mim, de um lado só!', 'O truque é que nem eu sei qual é o truque!']; let iPlano = 0;
-const AJUDA = ['Cheguei! Tomem uma vida e um escudo. Agora, vamos juntos!', 'Aguentem firme! Com este escudo, ninguém encosta em vocês.', 'Eu vi tudo lá de cima! Respirem fundo e tentem de novo.', 'Simon, Beni, estou aqui! Os bichos vão tirar uma soneca.'];
+const AJUDA = ['Cheguei! Tomem uma vida e um escudo. Agora, vamos juntos!', 'Aguentem firme! Com este escudo, ninguém encosta em vocês.', 'Eu vi tudo lá de cima! Respirem fundo e tentem de novo.', 'Simon, Benny, estou aqui! Os bichos vão tirar uma soneca.'];
 const dura = f => (sv.semVoz || sv.mudo ? 1.6 + f[1].length * .042 : 1.3 + f[1].length * .07); // com voz, dá tempo de ouvir até o fim
 const diz = ls => { fila = ls.slice(); falaT = dura(fila[0]); };
 /* conversa de caminho: sorteada, sem repetir, e só quando ninguém está falando */
@@ -208,7 +208,7 @@ function desenhaAbertura(d) {
     const P = palco('bosque'), s = Math.min(W / 330, V.h / 250); chaoCena(P, y);
     for (let i = 0; i < 5; i++) { const b = Math.abs(Math.sin(tt * 5.2 + i * .7)), px = X(.5) + (i - 2) * 62 * s; pousa(px, y - b * 24 * s, s * .95, () => tangara(c, i, tt, 1)); }
     for (let i = 0; i < 6; i++) { const a = tt * .8 + i * 1.047; pousa(X(.5) + Math.cos(a) * W * .3, y - 120 * s + Math.sin(a) * 26 * s, s * .8, () => { c.rotate(.3 + Math.sin(tt * 2 + i) * .2); pena(c, '#ffc62b', '#fff6cc', '#8a5a08'); }); }
-    if (ab >= 0) nome('Uma terra que dança...', X(.5), .25); else { letreiro('As Aventuras de', X(.5), V.h * (em ? .13 : .12), em ? 54 : 46); letreiro('Simon e Beni', X(.5), V.h * (em ? .13 : .12) + (em ? 88 : 82), em ? 92 : 88, '#ffcb2e'); }
+    if (ab >= 0) nome('Uma terra que dança...', X(.5), .25); else { letreiro('As Aventuras de', X(.5), V.h * (em ? .13 : .12), em ? 54 : 46); letreiro('Simon e Benny', X(.5), V.h * (em ? .13 : .12) + (em ? 88 : 82), em ? 92 : 88, '#ffcb2e'); }
   } else if (q === 1) { // o Don leva as penas
     const P = palco('castelo'), s = Math.min(W / 230, V.h / 250); chaoCena(P, y);
     pousa(X(.5), y + 6 + (1 - ent(0, .6)) * 260 * s, s * 1.05, () => maumiau(c, tt, { dor: 0, braco: u > 1.3 ? 1 : 0 }));
@@ -233,7 +233,7 @@ function desenhaAbertura(d) {
   } else { // o título
     const P = palco('ladeira'), s = Math.min(W / 230, V.h / 235); casa(c, X(.06), y + 4, s * .8); casa(c, X(.95), y + 4, s * .9); chaoCena(P, y);
     ator('simon', X(.5) - 46 * s, y + 6 - Math.max(0, Math.sin(tt * 5)) * 10 * s, s * 1.15, { feliz: u > 1.3 }); ator('benidict', X(.5) + 46 * s, y + 6 - Math.max(0, Math.sin(tt * 5 + 2)) * 12 * s, -s * 1.05, { feliz: u > 1.1 });
-    const ls = ['As Aventuras de', 'Simon e Beni'], y0 = V.h * (em ? .15 : .13), h2 = em ? 96 : 92; let n = 0; ls.forEach((l, j) => { let t = j ? h2 : h2 * .62; c.font = `900 ${t}px Grandstander, sans-serif`; const m = c.measureText(l).width; t = Math.min(t, t * (W - 50) / m); c.font = `900 ${t}px Grandstander, sans-serif`; let x = W / 2 - c.measureText(l).width / 2; for (const g of l) { const a = c.measureText(g).width, k = ent(.05 + n++ * .055, .5); if (k > 0 && g !== ' ') { const gy = y0 + j * h2 * .98 - (1 - k) * V.h * .5; letreiro(g, x + a / 2, gy + Math.sin(tt * 4 + n * .6) * 3, t, j ? '#ffcb2e' : '#fff', 999); } x += a; } });
+    const ls = ['As Aventuras de', 'Simon e Benny'], y0 = V.h * (em ? .15 : .13), h2 = em ? 96 : 92; let n = 0; ls.forEach((l, j) => { let t = j ? h2 : h2 * .62; c.font = `900 ${t}px Grandstander, sans-serif`; const m = c.measureText(l).width; t = Math.min(t, t * (W - 50) / m); c.font = `900 ${t}px Grandstander, sans-serif`; let x = W / 2 - c.measureText(l).width / 2; for (const g of l) { const a = c.measureText(g).width, k = ent(.05 + n++ * .055, .5); if (k > 0 && g !== ' ') { const gy = y0 + j * h2 * .98 - (1 - k) * V.h * .5; letreiro(g, x + a / 2, gy + Math.sin(tt * 4 + n * .6) * 3, t, j ? '#ffcb2e' : '#fff', 999); } x += a; } });
     const ks = ent(1.55); if (ks > 0) { c.globalAlpha = Math.min(1, ks); letreiro('na Terra dos Tangarás', W / 2, y0 + h2 * 1.5, em ? 36 : 32); c.globalAlpha = 1; }
     if (u > 1.25) for (let i = 0; i < 26; i++) { const k = (u - 1.25) * .8, a = i * 2.4; c.globalAlpha = Math.max(0, 1 - k * .8); pousa(W / 2 + Math.cos(a) * k * W * (.25 + i % 5 * .08), V.h * .3 + Math.sin(a) * k * V.h * .3 + k * k * 160, .55, () => { c.rotate(a + tt * 3); pena(c, i % 3 ? '#ffc62b' : '#2a8bf2', '#fff', '#10204a'); }); } c.globalAlpha = 1;
   }
@@ -257,5 +257,5 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => w && !w.venceu ? { n: w.fixo.n, cp: w.cp } : {});
 const inicia = d => { pintaCapa(); if (d && d.n >= 0 && FASES[d.n]) { capa(); comeca(d.n, d.cp); pausa(); } else if (calmo) capa(); else abertura(); requestAnimationFrame(quadro); };
 if (hot && hot.ready) hot.ready(inicia); else inicia((hot && hot.data) || {});
-window.__jogo = { set abre(t) { ab = t; }, get abre() { return ab; }, abreMapa, sv, temas: Som.temas, get w() { return w; }, comeca, abreCena, cenaN(i) { cenaI = i; pintaCena(); }, camera, cam };
+window.__jogo = { textos: { CENAS, PAPO, DOR, PLANOS, AJUDA, TCHAU }, set abre(t) { ab = t; }, get abre() { return ab; }, abreMapa, sv, temas: Som.temas, get w() { return w; }, comeca, abreCena, cenaN(i) { cenaI = i; pintaCena(); }, camera, cam };
 }

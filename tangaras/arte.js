@@ -82,7 +82,7 @@ function cao(c, k, o) {
     elipse(c, x, -1.2, 7 * z, 6.8, sim ? '#4d4958' : '#e6c08c', 0, x < 0 ? .2 : -.2);
     if (o.feliz) { c.beginPath(); c.arc(x, 1.4, 4.6 * z, Math.PI * 1.1, Math.PI * 1.9); c.lineCap = 'round'; cheio(c, 0, sim ? '#fff6ea' : '#3a2010', 2.5); continue; } // olhos sorrindo
     if (o.pisca) { c.beginPath(); c.arc(x, -2.6, 3.9, .25, 2.89); cheio(c, 0, sim ? '#d6cfe0' : '#3a2415', 2); continue; }
-// branco em volta, íris (caramelo no Beni, escura no Simon) e pupila preta bem no centro
+// branco em volta, íris (caramelo no Benny, escura no Simon) e pupila preta bem no centro
     elipse(c, x, -1.4, 5.7 * z, 5.6, '#fffdf8', '#15100e'); elipse(c, x, -1.2, 3.7 * z, 3.9, P.iris); elipse(c, x, -1.2, (sim ? 2.9 : 2.3) * z, sim ? 3.1 : 2.6, '#060404');
   }
   if (!o.pisca && !o.feliz) for (const [x, l] of [[-4.6, 1], [13.2, -1]]) {
