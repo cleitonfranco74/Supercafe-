@@ -12,8 +12,8 @@ function pelo(c, x, y, rx, ry, n, a, cor, linha, rot) {
 function forma(c, p, cor, linha, esp) { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 4) c.quadraticCurveTo(p[i], p[i + 1], p[i + 2], p[i + 3]); c.closePath(); cheio(c, cor, linha, esp); }
 
 const PELAGEM = {
-  simon: { corpo: '#fffaf2', sombra: '#ddd3cb', longe: '#cfc5be', manta: '#26242d', brilho: '#5b5868', orelha: '#211f28', cabeca: '#26242d', topo: '#fffefa', risco: '#cfc8c8', focinho: '#fff6e6', barba: '#ecd6b4', barba2: '#c9a878', linha: '#1a1820', rabo: '#fffaf2', iris: '#3d2a22' },
-  benidict: { corpo: '#fff8ec', sombra: '#ecd9bb', longe: '#dcc6a2', manta: '#f6e4c4', brilho: '#ffe9c6', orelha: '#dfae6c', cabeca: '#fbebcd', topo: '#fffdf6', risco: '#dfc394', focinho: '#fffaf0', barba: '#f3dcb4', barba2: '#cf9f62', linha: '#74502f', rabo: '#fff3dd', iris: '#c47a28' }
+  simon: { corpo: '#fffaf2', sombra: '#ddd3cb', longe: '#cfc5be', manta: '#26242d', brilho: '#5b5868', orelha: '#211f28', cabeca: '#26242d', topo: '#fffefa', risco: '#cfc8c8', focinho: '#fff6e6', barba: '#ecd6b4', barba2: '#c9a878', linha: '#1a1820', rabo: '#fffaf2', iris: '#4a2e20' },
+  benidict: { corpo: '#fff8ec', sombra: '#ecd9bb', longe: '#dcc6a2', manta: '#f6e4c4', brilho: '#ffe9c6', orelha: '#dfae6c', cabeca: '#fbebcd', topo: '#fffdf6', risco: '#dfc394', focinho: '#fffaf0', barba: '#f3dcb4', barba2: '#cf9f62', linha: '#74502f', rabo: '#fff3dd', iris: '#d98a2e' }
 };
 function laco(c, x, y, s, k) { // lacinho de Natal
   c.save(); c.translate(x, y); c.scale(s, s);
@@ -71,7 +71,7 @@ function cao(c, k, o) {
     c.beginPath(); for (const [a, b, h] of [[-1, 3, 25], [3.5, 1, 28], [8, 5, 21]]) { c.moveTo(a, b); c.bezierCurveTo(a + 4, b + h * .35, a - 2 + q * .5, b + h * .65, a + 1.5 + q * .8, b + h); } c.lineCap = 'round'; cheio(c, 0, sim ? P.brilho : '#f6d6a2', 1.7); if (!sim) fios(c, [[-4, 6, 18, 1 + q * .5], [10.5, 8, 15, 1 + q * .5]], '#b87f3f'); c.restore(); };
   orelha(1);
   // gravata do Simon, bandana do Benidict
-  if (o.cabeca) {} else if (sim) { for (const [d, a] of [[0, .16], [6, -.14]]) { c.save(); c.translate(3 + d, 14); c.rotate(a); forma(c, [-3, 0, 1, -1, 5, 0, 6, 12, 6.5, 20, 1, 21, -5, 19, -4, 10, -3, 0], '#2aa79f', '#0c4a48', 1.2); elipse(c, .8, 11, 3.8, 4, '#143a5e', '#fff'); elipse(c, .8, 11.8, 2.2, 2.2, '#fff'); forma(c, [-1.6, 10, .8, 6, 3.2, 10, .8, 9.2, -1.6, 10], '#3f9a3a'); for (const [x, y] of [[-2, 4], [3.6, 4], [-2.4, 17], [3.8, 17]]) elipse(c, x, y, .7, .7, '#ffd9d9'); c.restore(); } }
+  if (o.cabeca) {} else if (sim) { for (const [d, a] of [[0, .16], [6, -.14]]) { c.save(); c.translate(3 + d, 14); c.rotate(a); forma(c, [-3, 0, 1, -1, 5, 0, 6, 12, 6.5, 20, 1, 21, -5, 19, -4, 10, -3, 0], '#2aa79f', '#0c4a48', 1.2); c.save(); c.translate(.8, 11); c.scale(.3, .3); patinha(c, '#fff'); c.restore(); for (const [x, y] of [[-2, 4], [3.6, 4], [-2.4, 17], [3.8, 17]]) elipse(c, x, y, .7, .7, '#ffd9d9'); c.restore(); } }
   else { forma(c, [-10, 11, 5, 19, 19, 11, 15, 26, 5, 34, -5, 26, -10, 11], '#e2262c', '#7c0f14', 1.3); c.beginPath(); c.moveTo(15.5, 18); c.quadraticCurveTo(12, 27, 5, 32.5); cheio(c, 0, '#ffd34a', 2.2); c.beginPath(); c.moveTo(-6, 16); c.quadraticCurveTo(4, 21, 13, 16); cheio(c, 0, '#a8161c', 1.2); for (const [x, y] of [[0, 21.5], [6, 25], [9, 20.5]]) elipse(c, x, y, 1.1, 1.1, '#ffe9a0'); }
   pelo(c, 2.4, -3, 19.5, 17.5, 17, .16, P.cabeca, L);
   // barba farta, com pontas
@@ -80,13 +80,14 @@ function cao(c, k, o) {
   for (const [x, z] of [[-4.6, 1], [13.2, .94]]) {
     elipse(c, x, -1.2, 7 * z, 6.8, sim ? '#4d4958' : '#e6c08c', 0, x < 0 ? .2 : -.2);
     if (o.pisca) { c.beginPath(); c.arc(x, -2.6, 3.9, .25, 2.89); cheio(c, 0, sim ? '#d6cfe0' : '#3a2415', 2); continue; }
-    elipse(c, x, -1.8, 5 * z, 5.3, '#120c0a'); if (sim) { c.beginPath(); c.ellipse(x, -1.2, 3.8 * z, 3.9, 0, .25, Math.PI - .25); cheio(c, P.iris); elipse(c, x + .3, -1.8, 3 * z, 3.3, '#080505'); } else { elipse(c, x, -1.7, 4.2 * z, 4.5, P.iris); c.beginPath(); c.ellipse(x, -1.5, 3.7 * z, 3.9, 0, .15, Math.PI - .15); cheio(c, '#f0ab4e'); elipse(c, x + .3, -1.9, 2.1 * z, 2.5, '#1a0d06'); } elipse(c, x - 1.6, 1.1, 1, 1, '#ffffffd0');
+// branco em volta, íris (caramelo no Beni, escura no Simon) e pupila preta bem no centro
+    elipse(c, x, -1.4, 5.7 * z, 5.6, '#fffdf8', '#15100e'); elipse(c, x, -1.2, 3.7 * z, 3.9, P.iris); elipse(c, x, -1.2, (sim ? 2.9 : 2.3) * z, sim ? 3.1 : 2.6, '#060404');
   }
   if (!o.pisca) for (const [x, l] of [[-4.6, 1], [13.2, -1]]) {
     if (sim) { c.beginPath(); c.ellipse(x, -1.8, 5.8, 6, 0, Math.PI * 1.14, Math.PI * 1.86); c.closePath(); cheio(c, '#6a6577'); c.beginPath(); c.moveTo(x - 5.4, -4.2); c.lineTo(x + 5.4, -4.2); cheio(c, 0, '#1a1820', 1.4); } // pálpebra de quem já viu tudo
     else { c.beginPath(); c.moveTo(x - 5.5 * l, -9.4); c.quadraticCurveTo(x, -9, x + 5 * l, -5.4); cheio(c, 0, '#9a6430', 2.6); } // sobrancelha de encrenqueiro
   }
-  if (!o.pisca) for (const x of [-4.6, 13.2]) elipse(c, x + 1.8, sim ? -2.4 : -3.6, 1.7, 1.7, '#fff');
+  if (!o.pisca) for (const x of [-4.6, 13.2]) elipse(c, x + 1, -2.2, .7, .7, '#fff');
   // boca e língua
   if (o.rosna && !o.late) { c.beginPath(); c.roundRect(-2.5, 9, 15.5, 6.6, 3); cheio(c, '#7a1c24', L, 1); c.fillStyle = '#fff'; c.beginPath(); for (let i = 0; i < 4; i++) { c.moveTo(-1.6 + i * 3.6, 9.4); c.lineTo(.1 + i * 3.6, 12.8); c.lineTo(1.8 + i * 3.6, 9.4); } c.fill(); }
   else if (o.late) { forma(c, [-2, 8, -2, 22, 5, 22, 12, 22, 12, 8], '#7a1c24', L, 1.1); elipse(c, 5, 17.4, 4.2, 3.4, '#ff8d99'); c.fillStyle = '#fff'; c.beginPath(); for (const x of [0, 8]) { c.moveTo(x, 10); c.lineTo(x + 1.1, 13); c.lineTo(x + 2.2, 10); } c.fill(); }
