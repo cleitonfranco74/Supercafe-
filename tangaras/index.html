@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Terra dos Tangarás</title>
+<meta name="claude:search" content="Jogo de plataforma em português com dois shih tzus, pai e filho, que atravessam a Terra dos Tangarás e enfrentam um gato angorá chefão e seus capangas. São sete fases ilustradas, com barris, petshop, bosque, Pantanal, cachoeira, floresta e um castelo na Itália. Um mapa ilustrado liga as fases, e cada uma termina com um jantar na casa da Tia Paula. Joga-se no teclado ou com botões na tela, trocando de cachorro para usar cabeçada ou planar.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800;900&display=swap">
+<style>
+:root{color-scheme:light;--azul:#1b57b8;--noite:#10204a;--verm:#e5322d;--papel:#fffdf4;--sol:#ffcb2e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--noite);color:var(--noite);font:600 17px/1.4 Grandstander,"Comic Sans MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:800 18px/1.1 Grandstander,sans-serif;min-height:46px;padding:9px 18px 7px;border:3px solid var(--noite);border-radius:14px;background:var(--papel);color:var(--noite);cursor:pointer}
+button:hover{background:#ffeeb0}button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.forte{background:var(--verm);color:#fff}.forte:hover{background:#c9211d}
+[hidden]{display:none!important}
+h1,h2{margin:0;font-weight:900;line-height:1}
+.tela{position:fixed;inset:0;overflow:auto;padding:16px}
+#capa{display:grid;grid-template-rows:auto 1fr auto;gap:8px}
+#capa h1{font-size:clamp(38px,9.5vw,78px);color:#fff;-webkit-text-stroke:9px var(--noite);paint-order:stroke fill;text-align:center;padding-top:6px}
+#capa section{grid-row:3;width:100%;max-width:600px;margin:auto;background:var(--papel);border:4px solid var(--noite);border-radius:22px;padding:14px}
+#jogar{width:100%;font-size:25px;min-height:58px}
+#jogar{margin-bottom:12px}
+#mapa{padding:0;overflow:hidden}#mapa header{display:flex;align-items:center;gap:14px;padding:12px 16px 0}#mapa h1{font-size:clamp(25px,5vw,42px);color:#fff;-webkit-text-stroke:7px var(--noite);paint-order:stroke fill}
+#pontos button{position:absolute;width:48px;height:48px;padding:3px 0 0;transform:translate(-50%,-50%);border-radius:50%;font-size:21px;background:var(--sol)}#pontos button[aria-pressed=true]{background:var(--verm);color:#fff;box-shadow:0 0 0 4px #fff}#pontos button:disabled{background:#d9d5c6;color:#77735f;cursor:default}
+#mapa section{position:absolute;left:0;right:0;bottom:0;background:var(--papel);border-top:5px solid var(--noite);padding:14px max(16px,calc(50vw - 480px)) 16px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}#mapa section div{flex:1 1 300px}#mapa h2{font-size:25px;color:var(--azul)}#mapa p{margin:4px 0 0}#ir{flex:0 1 auto;font-size:21px;min-height:54px;padding-inline:26px}
+#janta{display:grid;align-items:end;padding:0}#janta>div{background:var(--papel);border-top:5px solid var(--noite);padding:16px max(16px,calc(50vw - 340px)) 20px;display:grid;gap:12px}#janta p{margin:0;font-size:clamp(17px,2.4vw,21px);min-height:2.8em}#nhac{font-size:27px;min-height:62px}
+@media(max-width:560px){#ir{flex:1 1 100%}#mapa section div{flex-basis:100%;min-height:78px}}
+.lin{display:flex;gap:8px}.lin button{flex:1;padding-inline:2px;font-size:clamp(13px,3.6vw,15px)}#cena .lin button{font-size:16px}
+@media(orientation:landscape) and (max-height:620px),(min-aspect-ratio:13/10){#capa{grid-template-rows:auto 1fr;grid-template-columns:minmax(320px,46%) 1fr;align-content:center}#capa h1{text-align:left;font-size:clamp(34px,min(6.4vw,12vh),80px);grid-column:1;align-self:end}#capa section{grid-row:2;grid-column:1;margin:0;align-self:start}}
+.jan{display:grid;background:#10204ab8}.jan>div{margin:auto;width:100%;max-width:520px;background:var(--papel);border:4px solid var(--noite);border-radius:22px;padding:20px;display:grid;gap:12px}
+.jan h2{font-size:32px;color:var(--azul)}.jan p{margin:0}
+.jan dl{line-height:1.25;margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 14px}.jan dt{font-weight:800;color:var(--verm)}.jan dd{margin:0}
+.num{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}.num b{display:block;font-size:24px;font-weight:900;color:var(--verm);line-height:1.15}
+#cena{display:grid;align-items:end;padding:0;cursor:pointer}#cena>div{background:var(--papel);border-top:5px solid var(--noite);padding:18px max(18px,calc(50vw - 340px)) 22px;display:grid;gap:12px}#cena p{margin:0;font-size:clamp(18px,2.6vw,23px);min-height:4.2em}#cena b{color:var(--verm)}#cena .lin button{flex:none;padding-inline:20px}#cena .lin{justify-content:flex-start;align-items:center}#conta{margin:0 auto;white-space:nowrap;font-size:15px}@media(max-width:560px){#cena .lin{gap:6px}#cena .lin button{padding-inline:8px}#cena .lin #segue{padding-inline:12px}}#cena #segue{padding-inline:22px}#antes:disabled{opacity:.35}
+#topo{position:fixed;top:10px;right:10px;display:flex;gap:8px}#topo button{width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:50%}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pad{position:fixed;bottom:max(14px,env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:end}.pad button{width:70px;height:70px;padding:0;border-radius:50%;display:grid;place-items:center;opacity:.88;touch-action:none;font-size:14px}.pad svg{width:32px;height:32px}
+#pe{left:14px;display:grid;grid-template-columns:70px 70px}#pe #B{grid-column:1/3;justify-self:center;width:58px;height:58px;margin-bottom:-6px}#pd{right:14px;display:grid;grid-template-columns:70px 84px}#pd #J{width:84px;height:84px;background:var(--sol)}#pd #C{background:var(--azul);color:#fff}#pd #A{background:var(--verm);color:#fff;font-size:13px}#pd #C{grid-column:2;justify-self:center;width:62px;height:62px}
+.pad button.on{transform:scale(.92);opacity:1}
+@media(hover:hover) and (pointer:fine){.pad{display:none}}
+@media(prefers-reduced-motion:reduce){.pad button.on{transform:none}}
+@media(max-height:460px){#capa{padding:8px 16px}#capa h1{font-size:30px}#capa section{padding:9px 12px}#jogar{min-height:46px;font-size:21px}#jogar{margin-bottom:8px}#mapa header{padding-top:6px}#mapa section{padding-block:7px 8px;flex-wrap:nowrap}#mapa h2{font-size:20px}#mapa p{font-size:14px;margin:0;line-height:1.25}#ir{font-size:17px;min-height:46px;padding-inline:16px}#janta>div{grid-template-columns:1fr auto;align-items:center;padding-block:9px 10px}#janta p{font-size:16px;min-height:0}#nhac{font-size:20px;min-height:48px}.lin button{font-size:13px;min-height:44px}.jan{padding:8px}.jan>div{padding:12px 16px;gap:8px}#cena p{min-height:2.8em}#cena>div{padding-block:10px 12px}}
+</style></head><body>
+<canvas id="tela" aria-label="Terra dos Tangarás, jogo de plataforma"></canvas>
+
+<div id="capa" class="tela">
+  <h1>Terra dos Tangarás</h1>
+  <section>
+    <button id="jogar" class="forte">Jogar</button>
+    <div class="lin"><button id="nivel"></button><button id="ajuda">Como jogar</button><button id="hist">História</button><button id="quem">Quem é quem</button></div>
+  </section>
+</div>
+
+<div id="mapa" class="tela" hidden>
+  <header><button id="mVolta">Voltar</button><h1>Mapa da aventura</h1></header>
+  <div id="pontos" role="group" aria-label="Fases"></div>
+  <section><div><h2 id="mNome"></h2><p id="mTxt"></p></div><button id="ir" class="forte">Entrar na fase</button></section>
+</div>
+
+<div id="janta" class="tela" hidden><div><p id="jTxt"></p><button id="nhac" class="forte">Nhac!</button></div></div>
+
+<div id="cena" class="tela" hidden><div><p id="texto"></p><div class="lin"><button id="pula">Pular</button><button id="antes">Voltar</button><span id="conta"></span><button id="segue" class="forte">Continuar</button></div></div></div>
+
+<div id="como" class="tela jan" hidden><div>
+  <h2>Como jogar</h2>
+  <p><b>Simon</b>, o pai, resolve com a cabeça: segure o pulo para planar com as orelhas e use o latido de mestre para fazer os bichos dormirem.</p>
+  <p><b>Benidict</b>, o filho, resolve com a testa: aperte o pulo de novo no ar e segure para voar girando a cauda. A cabeçada quebra caixas, barris e tudo o que ousar encará-lo.</p>
+  <dl><dt>Setas ou A e D</dt><dd>andar e, sem parar, correr</dd><dt>Espaço ou ↑</dt><dd>pular, planar e voar</dd><dt>S ou ↓</dt><dd>rolar em movimento; parado, sentar e recuperar uma vida</dd><dt>X ou J</dt><dd>latido ou cabeçada</dd><dt>C ou K</dt><dd>trocar de cachorro, em qualquer momento</dd><dt>P</dt><dd>pausar</dd></dl>
+  <p>Se eles rosnarem, há perigo por perto. Quando restar uma só vida, o Benício vem ajudar. No celular, use os botões da tela. Bata com a cabeça por baixo das caixas com patinha para ganhar ossinhos. Junte petiscos para o jantar na casa da Tia Paula. Nas seis primeiras fases há três penas azuis escondidas.</p>
+  <button id="fecha" class="forte">Entendi</button>
+</div></div>
+
+<div id="pausa" class="tela jan" hidden><div><h2>Pausa</h2><button id="volta" class="forte">Continuar</button><button id="reco">Recomeçar a fase</button><button id="ajuda2">Como jogar</button><button id="sai">Voltar ao mapa</button></div></div>
+
+<div id="fim" class="tela jan" hidden><div><h2 id="fimT"></h2><p id="fimP"></p><div class="num"><div><b id="nO"></b>ossinhos</div><div><b id="nC"></b>petiscos</div><div><b id="nP"></b>penas azuis</div><div><b id="nT"></b>tempo</div></div><button id="prox" class="forte"></button><button id="sai2">Voltar ao mapa</button></div></div>
+
+<div id="topo" hidden><button id="som" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="onda" d="M17 8q4 4 0 8"/></svg></button><button id="bp" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+<div id="pe" class="pad" hidden><button id="B" aria-label="Rolar ou sentar"><svg viewBox="0 0 24 24"><path d="M12 4v15M5 13l7 7 7-7"/></svg></button><button id="E" aria-label="Esquerda"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="D" aria-label="Direita"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div id="pd" class="pad" hidden><button id="C" aria-label="Trocar de cachorro">Troca</button><button id="A">Latido</button><button id="J" aria-label="Pular"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button></div>
+
+<script src="mundo.js"></script>
+<script src="arte.js"></script>
+<script src="som.js"></script>
+<script src="jogo.js"></script>
+</body></html>
