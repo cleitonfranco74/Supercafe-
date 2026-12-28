@@ -1,6 +1,6 @@
 /* Sons e músicas feitos na hora pelo navegador, sem arquivos. */
 const Som = (() => {
-  let A = null, saida, musica, mudo = false, timer = 0, prox = 0, passoM = 0, atual = null;
+  let A = null, saida, musica, mestre, mudo = false, timer = 0, prox = 0, passoM = 0, atual = null;
   const hz = n => 440 * 2 ** ((n - 69) / 12);
   /* Trilha original. Cada compasso da melodia tem 8 colcheias (6 na valsa): 0 a 9 e a a e são graus da escala
      (7 é a tônica uma oitava acima), '-' segura a nota e '.' é pausa. ac: grau do acorde de cada compasso.
@@ -29,35 +29,40 @@ const Som = (() => {
       mel: ['4-.4.4.2', '4---2.0.', '5-.5.5.3', '6---4...', '7-.7.7.4', '9---7.5.', '8.6.4.6.', '7---....', 'a-.a.9.7', 'a---7.5.', '9-.9.8.7', '9---7.4.', '9.7.5.7.', 'a.7.5.3.', '4.6.8.a.', 'b---b.b.'] }
   };
   M.festa = Object.assign({}, M.ladeira, { tom: 64, dur: .13 });
-  function nota(f, q, d, tipo, v, dest, ate) { const o = A.createOscillator(), g = A.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, q); if (ate) o.frequency.exponentialRampToValueAtTime(ate, q + d); g.gain.setValueAtTime(0, q); g.gain.linearRampToValueAtTime(v, q + .008); g.gain.exponentialRampToValueAtTime(.0006, q + d); o.connect(g).connect(dest); o.start(q); o.stop(q + d + .03); }
-  let chiado; function ruido(q, d, v, f, dest) { if (!chiado) { chiado = A.createBuffer(1, A.sampleRate * .5, A.sampleRate); const x = chiado.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; } const s = A.createBufferSource(), g = A.createGain(), b = A.createBiquadFilter(); s.buffer = chiado; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; g.gain.setValueAtTime(v, q); g.gain.exponentialRampToValueAtTime(.0006, q + d); s.connect(b).connect(g).connect(dest); s.start(q); s.stop(q + d); }
+  // efeitos: só ondas redondas, com entrada e saída graduais
+  function nota(f, q, d, tipo, v, dest, ate) { const o = A.createOscillator(), g = A.createGain(), duro = tipo === 'square' || tipo === 'sawtooth'; d *= 1.25; o.type = tipo === 'sine' ? 'sine' : 'triangle'; o.frequency.setValueAtTime(f, q); if (ate) o.frequency.exponentialRampToValueAtTime(ate, q + d); g.gain.setValueAtTime(0, q); g.gain.linearRampToValueAtTime(v * (duro ? 1.15 : .72), q + Math.min(.022, d * .3)); g.gain.setTargetAtTime(0, q + Math.min(.03, d * .35), d * .3); o.connect(g).connect(dest); o.start(q); o.stop(q + d * 1.7); }
+  let chiado; function ruido(q, d, v, f, dest) { if (!chiado) { chiado = A.createBuffer(1, A.sampleRate * .5, A.sampleRate); const x = chiado.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; } const s = A.createBufferSource(), g = A.createGain(), b = A.createBiquadFilter(); s.buffer = chiado; s.loop = true; b.type = 'lowpass'; b.frequency.value = Math.min(f, 3200) * .8; g.gain.setValueAtTime(0, q); g.gain.linearRampToValueAtTime(v * .3, q + Math.min(.02, d * .3)); g.gain.setTargetAtTime(0, q + Math.min(.03, d * .4), d * .35); s.connect(b).connect(g).connect(dest); s.start(q); s.stop(q + d * 2); }
   function agenda() {
-    if (!A || !atual || A.state !== 'running') return; const m = M[atual], n = m.n || 8, esc = m.menor ? MENOR : MAIOR, d = m.dur;
+    if (!A || !atual || A.state !== 'running') return; const m = M[atual], n = m.n || 8, esc = m.menor ? MENOR : MAIOR, d = m.dur * (atual === 'abertura' ? 1 : atual === 'duelo' || atual === 'castelo' ? 1.18 : 1.24), solo = m.onda === 'square' ? 'marimba' : 'flauta';
     const grau = g => m.tom + esc[((g % 7) + 7) % 7] + 12 * Math.floor(g / 7);
     if (prox < A.currentTime) prox = A.currentTime + .05;
     while (prox < A.currentTime + .3) {
       const tot = m.mel.length * n, i = passoM % tot, k = Math.floor(i / n), b = i % n, a = m.ac[k], q = prox + (b % 2 ? d * m.bal : 0), volta = Math.floor(passoM / tot);
       const x = parseInt(m.mel[k][b], 16);
-      if (x >= 0) { let c = 1; while (b + c < n && m.mel[k][b + c] === '-') c++; const du = d * c * .92 + (c < 2 ? d * .25 : 0), v = m.onda === 'square' ? .05 : .13;
-        voz(hz(grau(x) + 12), q, du, m.onda, v); if (volta % 2 || k >= 8) { let t = x - 2; while (![0, 2, 4].includes((((t - a) % 7) + 7) % 7)) t--; voz(hz(grau(t) + 12), q, du, m.onda === 'square' ? 'square' : 'sine', v * .5); } }
+      if (x >= 0) { let c = 1; while (b + c < n && m.mel[k][b + c] === '-') c++; const du = d * c * .92 + (c < 2 ? d * .25 : 0), v = solo === 'marimba' ? .2 : .13, oit = m.tom > 61 ? 0 : 12;
+        voz(hz(grau(x) + oit), q, du, solo, v); if (volta % 2 || k >= 8) { let t = x - 2; while (![0, 2, 4].includes((((t - a) % 7) + 7) % 7)) t--; voz(hz(grau(t) + oit), q, du, solo, v * .4); } }
       // baixo
       const r = a > 4 ? a - 7 : a, B = { anda: { 0: 0, 2: 2, 4: 4, 6: 2 }, pula: { 0: 0, 3: 4, 4: 7, 6: 4 }, polca: { 0: 0, 4: 4 }, valsa: { 0: 0 }, bossa: { 0: 0, 3: 4, 4: 4, 7: 7 }, longo: { 0: 0, 4: 4 }, furtivo: { 0: 0, 3: 2, 4: 4, 6: 5 }, corre: { 0: 0, 1: 0, 2: 7, 3: 0, 4: 0, 5: 0, 6: 7, 7: 4 } }[m.baixo][b];
-      if (B !== undefined) voz(hz(grau(r + B) - 24 + (m.tom < 58 ? 12 : 0)), q, d * (m.baixo === 'longo' ? 3.4 : 1.25), 'triangle', .24);
-      // acordes em contratempo
-      const toca = m.baixo === 'polca' ? b % 4 === 2 : m.baixo === 'valsa' ? b === 2 || b === 4 : m.baixo === 'bossa' ? b === 1 || b === 4 || b === 6 : m.baixo === 'corre' ? false : !m.arp && b % 4 === 2;
-      if (toca) for (const t of [0, 2, 4]) voz(hz(grau(a + t)), q, d * .7, 'triangle', .045);
-      if (m.arp) voz(hz(grau(a + [0, 2, 4, 7, 9, 7, 4, 2][b])), q, d * 1.6, 'sine', .07);
-      const z = m.bat[b]; if (z === 'b') nota(150, q, .11, 'sine', .26, musica, 42); else if (z === 'c') { ruido(q, .09, .13, 1900, musica); nota(210, q, .05, 'triangle', .07, musica, 120); } else if (z === 'h') ruido(q, .03, .06, 7500, musica);
+      if (B !== undefined) voz(hz(grau(r + B) - 24 + (m.tom < 58 ? 12 : 0)), q, d * (m.baixo === 'longo' ? 3.4 : 1.5), 'baixo', .2);
+      // acorde de fundo, longo e baixinho
+      if (b === 0) for (const t of [0, 2, 4]) { let h = grau(a + t); while (h > 66) h -= 12; voz(hz(h), q, d * n * .92, 'almofada', .032); }
+      if (m.arp) voz(hz(grau(a + [0, 2, 4, 7, 9, 7, 4, 2][b])), q, d * 1.6, 'marimba', .06);
+      const z = m.bat[b]; if (z === 'b') nota(105, q, .12, 'sine', .15, musica, 48); else if (z === 'c') ruido(q, .06, .1, 2600, musica); else if (z === 'h') ruido(q, .025, .035, 4000, musica); // vassourinha
       prox += d; passoM++;
     }
   }
-  // nota com ataque seco e corpo sustentado, como nos consoles antigos
-  function voz(f, q, d, tipo, v) { const o = A.createOscillator(), g = A.createGain(); o.type = tipo; o.frequency.value = f; if (d > .4) { o.frequency.setValueAtTime(f, q + .2); o.frequency.linearRampToValueAtTime(f * 1.006, q + .3); o.frequency.linearRampToValueAtTime(f * .995, q + .4); } g.gain.setValueAtTime(0, q); g.gain.linearRampToValueAtTime(v, q + .006); g.gain.linearRampToValueAtTime(v * .55, q + Math.min(.09, d * .5)); g.gain.setValueAtTime(v * .5, q + d * .85); g.gain.linearRampToValueAtTime(0, q + d); o.connect(g).connect(musica); o.start(q); o.stop(q + d + .02); }
+  // instrumentos macios: [parciais (múltiplo, volume)], entrada, e quanto a nota sustenta (0 = marimba, 1 = flauta)
+  const TIMBRE = { marimba: [[[1, 1], [4, .1]], .012, 0], flauta: [[[1, 1], [2, .12]], .05, 1], almofada: [[[1, 1], [1.004, .6]], .09, 1], baixo: [[[1, 1], [2, .16]], .025, .35] };
+  function voz(f, q, d, tipo, v) {
+    const [P, at, su] = TIMBRE[tipo], g = A.createGain(), fim = su ? q + d + .12 : q + Math.max(.55, d * 1.6); g.gain.setValueAtTime(0, q); g.gain.linearRampToValueAtTime(v, q + at);
+    if (su) { g.gain.setTargetAtTime(v * (.45 + .4 * su), q + at, .12); g.gain.setTargetAtTime(0, q + Math.max(at, d * .9), .06); } else g.gain.setTargetAtTime(0, q + at, .16 + d * .25); g.connect(musica);
+    for (const [k, a] of P) { const o = A.createOscillator(), h = A.createGain(); o.type = 'sine'; o.frequency.value = f * k; h.gain.setValueAtTime(a, q); if (k > 2) h.gain.setTargetAtTime(0, q, .05); o.connect(h).connect(g); o.start(q); o.stop(fim + .25); }
+  }
   const E = {
-    pulo: q => nota(300, q, .16, 'square', .05, saida, 620), mola: q => nota(220, q, .35, 'triangle', .2, saida, 900), osso: q => { nota(988, q, .07, 'square', .045, saida); nota(1319, q + .06, .14, 'square', .045, saida); },
+    pulo: q => nota(300, q, .16, 'square', .05, saida, 620), mola: q => nota(220, q, .35, 'triangle', .2, saida, 900), osso: q => { nota(659, q, .08, 'sine', .09, saida); nota(988, q + .06, .16, 'sine', .08, saida); },
     pena: q => [0, 4, 7, 12, 16].forEach((n, i) => nota(hz(76 + n), q + i * .07, .3, 'triangle', .13, saida)), vida: q => [0, 5, 9].forEach((n, i) => nota(hz(72 + n), q + i * .08, .22, 'triangle', .13, saida)), cp: q => [0, 7, 12].forEach((n, i) => nota(hz(67 + n), q + i * .1, .35, 'triangle', .14, saida)),
     dash: q => ruido(q, .2, .28, 1200, saida), quebra: q => { ruido(q, .25, .5, 500, saida); nota(160, q, .15, 'square', .1, saida, 50); }, poof: q => nota(500, q, .14, 'square', .07, saida, 120),
-    dor: q => { nota(900, q, .13, 'triangle', .2, saida, 1500); nota(1300, q + .13, .22, 'triangle', .18, saida, 500); }, au: q => { for (const d of [0, .17]) { nota(420, q + d, .12, 'sawtooth', .13, saida, 190); ruido(q + d, .08, .2, 900, saida); } },
+    dor: q => { nota(520, q, .12, 'sine', .2, saida, 760); nota(700, q + .13, .22, 'sine', .18, saida, 330); }, au: q => { for (const d of [0, .17]) { nota(420, q + d, .12, 'sawtooth', .13, saida, 190); ruido(q + d, .08, .2, 900, saida); } },
     troca: q => { nota(520, q, .07, 'sine', .14, saida); nota(780, q + .06, .1, 'sine', .14, saida); }, splash: q => ruido(q, .45, .5, 800, saida), caiu: q => [7, 4, 0].forEach((n, i) => nota(hz(60 + n), q + i * .14, .25, 'triangle', .15, saida)), racha: q => ruido(q, .08, .15, 2500, saida),
     surpresa: q => { nota(200, q, .08, 'square', .08, saida, 320); for (let i = 0; i < 3; i++) { nota(988, q + .08 + i * .09, .05, 'square', .04, saida); nota(1319, q + .12 + i * .09, .09, 'square', .04, saida); } },
     pet: q => [0, 5, 9, 12].forEach((n, i) => nota(hz(76 + n), q + i * .05, .12, 'square', .05, saida)), nhac: q => { ruido(q, .06, .4, 1400, saida); ruido(q + .09, .07, .3, 900, saida); nota(180, q, .08, 'square', .06, saida, 90); }, passo: q => nota(520, q, .05, 'square', .03, saida, 700),
@@ -67,13 +72,43 @@ const Som = (() => {
     soco: q => { ruido(q, .2, .5, 700, saida); nota(240, q, .3, 'square', .1, saida, 60); }, plano: q => [0, 4, 3, 7].forEach((n, i) => nota(hz(72 + n), q + i * .08, .12, 'square', .05, saida)),
     joga: q => nota(260, q, .2, 'sawtooth', .05, saida, 420), miau: q => { nota(620, q, .22, 'sawtooth', .13, saida, 980); nota(980, q + .22, .5, 'sawtooth', .13, saida, 340); }, bruma: q => ruido(q, .5, .2, 500, saida), fim: q => { const F = [[0, 1], [4, 1], [7, 1], [12, 2], [7, 1], [9, 1], [14, 2], [11, 1], [12, 5]]; let t = q; for (const [n, c] of F) { nota(hz(67 + n), t, c * .13, 'square', .07, saida); nota(hz(67 + n - (n % 12 === 0 ? 5 : 3)), t, c * .13, 'square', .035, saida); t += c * .11; } nota(hz(43), t - .55, .7, 'triangle', .25, saida); }
   };
+  let murm = [];
   return {
-    liga() { if (!A) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; A = new C(); saida = A.createGain(); saida.connect(A.destination); musica = A.createGain(); musica.gain.value = .62; musica.connect(saida); saida.gain.value = mudo ? 0 : .8; timer = setInterval(agenda, 90); } if (A.state !== 'running') A.resume().catch(() => {}); },
+    liga() { if (!A) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; A = new C(); saida = A.createGain(); musica = A.createGain(); musica.gain.value = .3;
+      // filtro que tira o brilho áspero, um pouco de eco de sala e um compressor para nada estourar
+      const f = A.createBiquadFilter(), k = A.createDynamicsCompressor(), e = A.createConvolver(), ge = A.createGain(), n = Math.floor(A.sampleRate * 1.3), ir = A.createBuffer(2, n, A.sampleRate); f.type = 'lowpass'; f.frequency.value = 2800; f.Q.value = .3; k.threshold.value = -16; k.ratio.value = 3;
+      for (let l = 0; l < 2; l++) { const x = ir.getChannelData(l); let u = 0; for (let i = 0; i < n; i++) { u += ((Math.random() * 2 - 1) - u) * .25; x[i] = u * (1 - i / n) ** 3; } } e.buffer = ir; ge.gain.value = .22; musica.connect(f); saida.connect(f); f.connect(k); f.connect(ge).connect(e).connect(k); mestre = A.createGain(); k.connect(mestre).connect(A.destination); mestre.gain.value = mudo ? 0 : .9; timer = setInterval(agenda, 90); } if (A.state !== 'running') A.resume().catch(() => {}); },
     dorme() { if (A) A.suspend().catch(() => {}); },
     para() { atual = null; },
     temas: M,
     toca(n) { if (atual !== n) { atual = n; passoM = 0; prox = 0; } },
     ef(n) { if (A && A.state === 'running' && !mudo && E[n]) E[n](A.currentTime); },
-    muda(v) { mudo = v; if (A) saida.gain.value = v ? 0 : .8; }
+    muda(v) { mudo = v; if (A) mestre.gain.setTargetAtTime(v ? 0 : .9, A.currentTime, .05); if (v) Voz.cala(); },
+    get mudo() { return mudo; },
+    abaixa(s) { if (A) { const g = musica.gain, t = A.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(.11, t, .1); g.setTargetAtTime(.3, t + s, .4); } },
+    // murmúrio: uma notinha redonda por sílaba, no tom de cada personagem
+    murmura(texto, tom) { if (!A || A.state !== 'running' || mudo) return 0; const n = Math.min(26, Math.ceil(texto.length / 3.4)), q = A.currentTime + .03; murm.forEach(g => g.gain.setTargetAtTime(0, q, .03)); const g = A.createGain(); g.connect(saida); murm = [g]; for (let i = 0; i < n; i++) if (i % 7 !== 6) { const h = tom * (1 + Math.sin(texto.charCodeAt(i * 3 % texto.length) * 1.7) * .16); nota(h, q + i * .105, .07, 'sine', .15, g, h * (i > n - 3 && texto.endsWith('?') ? 1.3 : .94)); } return n * .105; }
+  };
+})();
+
+/* Vozes: usa a fala em português do próprio aparelho, com tom e ritmo de cada um. Sem ela, um murmúrio musical. */
+const Voz = (() => {
+  const S = window.speechSynthesis, F = window.SpeechSynthesisUtterance; let on = true, vz = [], solta = false;
+  // tom, ritmo, nota do murmúrio, voz feminina
+  const Q = { 'Simon': [.7, .98, 190], 'Benidict': [1.45, 1.12, 390], 'Mau-Miau': [.35, .86, 125], 'Don Mau-Miau': [.35, .86, 125], 'Croissant': [1.2, 1.04, 290], 'Monsieur Croissant': [1.2, 1.04, 290], 'Nico': [.5, .92, 105], 'Tia Paula': [1.12, 1, 330, 1], 'Benício': [1.7, 1.08, 470], '': [1, 1, 240, 1] };
+  const le = () => { try { vz = S.getVoices().filter(v => /^pt/i.test(v.lang)); vz.sort((a, b) => (/br/i.test(b.lang) - /br/i.test(a.lang)) || (b.localService - a.localService)); } catch (e) { vz = []; } };
+  if (S && F) { le(); try { S.addEventListener('voiceschanged', le); } catch (e) {} }
+  const cala = () => { try { if (S) S.cancel(); } catch (e) {} };
+  return {
+    cala,
+    get ligada() { return on; }, liga(v) { on = v; if (!v) cala(); },
+    // o iPhone só libera a voz depois de um toque na tela
+    acorda() { if (solta || !S || !F) return; solta = true; try { const u = new F(' '); u.volume = 0; S.speak(u); } catch (e) {} },
+    fala(quem, texto) {
+      if (!on || Som.mudo) return; const q = Q[quem] || [1.3, 1.05, 350]; cala(); if (S && !vz.length) le();
+      const v = vz.find(x => x.localService && q[3] && /luciana|francisca|maria|joana|female|femin/i.test(x.name)) || vz.find(x => !q[3] && /felipe|daniel|ant[oô]nio|male|mascul/i.test(x.name) && !/female/i.test(x.name)) || vz[0];
+      if (v) try { const u = new F(texto); u.voice = v; u.lang = v.lang; u.pitch = q[0]; u.rate = q[1]; u.volume = .9; S.speak(u); Som.abaixa(texto.length * .068 / q[1]); return; } catch (e) {}
+      Som.abaixa(Som.murmura(texto, q[2]));
+    }
   };
 })();

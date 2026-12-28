@@ -117,18 +117,23 @@ function cabecinha(c, k, x, y, s, viva) {
 
 /* Tangará: cachorro do povo da mata, com as cores do pássaro */
 function tangara(c, i, t, danca) {
-  const az = ['#2a7de1', '#1f6bd0', '#3a90ea', '#2473c4'][i % 4], L = '#0d1b36', h = danca ? Math.abs(sen(danca)) * 26 : Math.abs(sen(t * 1.6 + i)) * 1.2;
-  c.save(); c.translate(0, -h);
-  c.save(); c.translate(-15, -8); c.rotate(sen(t * 8 + i) * .25); forma(c, [0, 4, -18, 2, -20, -16, -10, -12, 2, -4, 2, 0, 0, 4], '#15161c', L); c.restore();
-  forma(c, [-17, 0, -20, -26, -4, -34, 14, -34, 14, -14, 16, -4, 14, 0, 0, 2, -17, 0], az, L); forma(c, [-17, 0, -19, -20, -7, -31, -8, -14, -8, 0, -12, 1, -17, 0], '#15161c');
-  forma(c, [6, -28, 16, -24, 13, -8, 6, -8, 6, -28], '#bfe0ff');
-  for (const x of [5, 13]) { forma(c, [x - 4, -14, x - 5, -2, x - 4, 0, x + 2, 1, x + 5, 0, x + 4, -8, x + 3, -14], az, L); elipse(c, x + 1, -1.6, 5, 2.6, '#15161c'); }
-  c.translate(6, -42);
-  forma(c, [-9, -8, -22, -14, -20, 6, -14, 6, -8, 0], '#15161c', L); 
-  pelo(c, 1, 0, 14, 12.5, 14, .08, az, L); forma(c, [12, -9, 22, -16, 19, 3, 14, 4, 11, -2], '#15161c', L);
-  forma(c, [-8, -9, -12, -24, -3, -20, 0, -31, 4, -20, 13, -25, 10, -9, 1, -13, -8, -9], '#ea2f2b', '#7c1010');
-  elipse(c, 7, 5, 9, 6, '#d9ecff', L); elipse(c, 10, 1.6, 3.4, 2.4, '#111'); c.beginPath(); c.arc(8, 5, 3.6, .3, 2.6); cheio(c, 0, L, 1.4);
-  for (const x of [-2, 8]) { elipse(c, x, -3, 2.7, 3.2, '#111'); elipse(c, x + .8, -4, 1, 1, '#fff'); }
+  const az = ['#2f8bf0', '#2374dc', '#459df5', '#2a80d8'][i % 4], cl = '#8ccbff', L = '#0d1b36', pt = '#1b1d29', h = danca ? Math.abs(sen(danca)) * 30 : Math.max(0, sen(t * 2.4 + i * 1.7) - .75) * 18, voa = h > 3, bate = voa ? sen(t * 34 + i) : 0, vira = sen(t * .9 + i * 2) * .1;
+  // perninhas
+  c.beginPath(); for (const x of [-6, 6]) { c.moveTo(x, -13 - h); c.lineTo(x + 1, voa ? -4 - h : -1); const y = voa ? -4 - h : -1; c.moveTo(x - 1.5, y + 1); c.lineTo(x + 4.5, y + 1); } c.lineCap = 'round'; cheio(c, 0, '#e08a2c', 2.8);
+  c.save(); c.translate(0, -h); c.rotate(voa ? -.08 : 0);
+  // cauda preta com as duas penas azuis compridas
+  c.save(); c.translate(-15, -20); c.rotate(-.25 + sen(t * 5 + i) * .12); forma(c, [4, -5, -14, -6, -20, 0, -13, 6, 4, 6], pt, L); for (const y of [-2, 2.6]) forma(c, [2, y - 2, -26, y - 2.4, -34, y, -26, y + 2.4, 2, y + 2], az, L, 1.4); c.restore();
+  // asa de trás, só no voo
+  if (voa) { c.save(); c.translate(0, -30); c.rotate(-.9 + bate * .7); forma(c, [0, 6, -20, 6, -31, -4, -20, -9, 0, -6], '#2b2e40', L); c.restore(); }
+  // corpo redondo e peito claro
+  forma(c, [-19, -21, -17, -34, -2, -40, 14, -36, 19, -24, 14, -12, 0, -8, -13, -11, -19, -21], az, L, 2); forma(c, [4, -30, 14, -30, 16, -22, 10, -13, 0, -12, 0, -22, 4, -30], cl); 
+  // asa da frente
+  c.save(); c.translate(-2, -29); c.rotate(voa ? -.5 + bate * .9 : sen(t * 2 + i) * .04); if (voa) forma(c, [4, 6, -18, 9, -32, 0, -24, -7, 2, -7], pt, L); else forma(c, [5, -4, -8, -6, -20, 4, -25, 13, -8, 12, 4, 6], pt, L); c.beginPath(); c.moveTo(-6, 1); c.lineTo(-19, voa ? 2 : 9); c.moveTo(-5, 5); c.lineTo(-13, voa ? 6 : 10); cheio(c, 0, '#454a63', 1.8); c.restore();
+  // cabeça preta, topete vermelho, olhos e bico
+  c.translate(6, -44); c.rotate(vira); elipse(c, 0, 0, 14.5, 13.5, pt, L);
+  forma(c, [-13.5, -4, -17, -14, -9, -13, -8, -22, -1, -16, 5, -23, 7, -14, 13, -14, 12, -5, 0, -8.5, -13.5, -4], '#f0382f', '#7c1010', 1.8); forma(c, [-9, -9, -6, -15, 0, -12, 5, -16, 7, -10, 0, -11, -9, -9], '#ff7a4d');
+  elipse(c, -7.5, 5, 3.2, 2.2, '#ff8f9a88'); for (const x of [-1.5, 8]) { elipse(c, x, -.4, 4, 4.6, '#fff'); elipse(c, x + .7, .1, 2.3, 2.9, '#0b0b12'); elipse(c, x + 1.4, -1, .8, .8, '#fff'); }
+  const a = danca || voa ? 2.6 + sen(t * 16) * 1.6 : .4; forma(c, [2, 4, 8, 3, 19, 6.4, 9, 8, 2, 7.6], '#f6a52e', '#7a4310', 1.4); forma(c, [3, 7.4, 9, 8, 14, 7.6 + a, 7, 9.5 + a, 3, 7.4], '#dd8420', '#7a4310', 1.2);
   c.restore();
 }
 
@@ -288,7 +293,7 @@ function tigela(c, q, cor, pets) { // q: quanto falta comer, de 0 a 1
 }
 
 /* ---- mapa da Terra dos Tangarás ---- */
-const MAPA_P = { deitado: [[.075, .72], [.215, .42], [.36, .76], [.5, .43], [.645, .77], [.785, .45], [.92, .62]], em_pe: [[.24, .9], [.73, .78], [.26, .64], [.73, .52], [.26, .385], [.73, .295], [.38, .185]] };
+const MAPA_P = { deitado: [[.075, .72], [.215, .42], [.36, .76], [.5, .43], [.645, .77], [.785, .45], [.92, .62]], em_pe: [[.24, .9], [.73, .78], [.26, .64], [.73, .52], [.24, .395], [.74, .3], [.43, .17]] };
 function pontoMapa(R, s) { const P = R.w > R.h ? MAPA_P.deitado : MAPA_P.em_pe, i = Math.min(5, Math.max(0, Math.floor(s))), f = s - i, g = f * f * (3 - 2 * f), a = P[i], b = P[i + 1], d = R.w > R.h; return [R.x + R.w * (a[0] + (b[0] - a[0]) * (d ? f : g)), R.y + R.h * (a[1] + (b[1] - a[1]) * (d ? g : f))]; }
 const MARCO = [ // desenho que representa cada fase; base em 0,0
   (c, t) => { casa(c, 0, 0, .85); for (const [x, y] of [[-46, -13], [46, -13], [58, -13]]) { c.save(); c.translate(x, y); c.scale(.62, .62); c.rotate(x > 0 ? t : 0); barril(c); c.restore(); } },
@@ -314,7 +319,8 @@ function desenhaMapa(c, V, R, o, t) { // o: {max, s, corre, dir, feitas}
   const trilha = (a, b, cor, l, tr) => { c.beginPath(); for (let k = 0; k <= 40; k++) { const [x, y] = pontoMapa(R, a + (b - a) * k / 40); c[k ? 'lineTo' : 'moveTo'](x, y); } c.setLineDash(tr || []); cheio(c, 0, cor, l); c.setLineDash([]); };
   trilha(0, 6, '#7a4a1c', 20); trilha(0, 6, '#f6dfae', 14); if (o.max) trilha(0, o.max, '#e5322d', 5, [2, 13]);
   for (let i = 0; i < 7; i++) { const [x, y] = pontoMapa(R, i); c.save(); c.translate(x, y - 26 * z); c.scale(z * .92, z * .92); MARCO[i](c, t); if (o.feitas[i]) { c.save(); c.translate(58, -72 + sen(t * 3 + i) * 3); c.rotate(.3); pena(c, '#ffc62b', '#fff6cc', '#8a5a08'); c.restore(); }
-    if (i > o.max) for (let k = 0; k < 4; k++) { c.globalAlpha = .9; pelo(c, (k - 1.5) * 34 + sen(t * .8 + k + i) * 5, -34 - (k % 2) * 34, 42, 24, 10, .26, '#fff'); c.globalAlpha = 1; } c.restore(); }
+    if (i > o.max) { c.translate(50, -62); c.rotate(sen(t * 1.6 + i) * .08); c.beginPath(); c.arc(0, -9, 9, Math.PI, 0); c.lineTo(9, 2); c.moveTo(-9, -9); c.lineTo(-9, 2); cheio(c, 0, '#10204a', 9); cheio(c, 0, '#dfe6f2', 4.5); c.beginPath(); c.roundRect(-16, -4, 32, 27, 7); cheio(c, '#ffcb2e', '#10204a', 3); elipse(c, 0, 7, 4, 4, '#10204a'); c.fillStyle = '#10204a'; c.fillRect(-1.8, 8, 3.6, 8); } // cadeado: a fase ainda não abriu, mas dá para ver o lugar
+    c.restore(); }
   const [x, y] = pontoMapa(R, o.s), e = .8 * z, f = o.dir; for (const [k, dx, dy, m] of [['benidict', -34, 2, .92], ['simon', 30, 8, 1.02]]) { c.save(); c.translate(x + dx * z * f, y + (58 + dy) * z); c.globalAlpha = .25; elipse(c, 0, 1, 25 * z, 5 * z, '#000'); c.globalAlpha = 1; c.scale(e * m * f, e * m); cao(c, k, { t: t + (k === 'simon' ? 1 : 0), fase: t * 13 + (k === 'simon' ? 1 : 0), corre: o.corre ? 1 : 0, pisca: t % 3.2 < .12 }); c.restore(); }
 }
 const desenhaCap = (c, k, t, o) => (k === 'nico' ? nico : croissant)(c, t, o);
@@ -562,7 +568,7 @@ function desenha(c, w, V, cam, fx) {
   const bicha = (k, x, y, f, o) => { c.save(); c.translate(x, y); if (o.on) { c.globalAlpha = .22; elipse(c, 0, 1, 26, 4, '#000'); c.globalAlpha = 1; } if (F.escuro) { c.shadowColor = '#bfe6ff'; c.shadowBlur = 0; } const z = k === 'simon' ? 1.04 : .92; c.scale(f * z, z); cao(c, k, o); c.restore(); };
   if (w.venceu) { const k = Math.abs(sen(w.venceu * 6)); bicha(outro, p.x - 46, p.y - (1 - k) * 26 * Math.min(1, w.venceu), 1, { t, feliz: 1, late: k > .7, on: 1 }); bicha(p.who, p.x, p.y - k * 30, 1, { t, feliz: 1, late: k < .3, on: 1 }); }
   else {
-    bicha(outro, R.x, R.y, R.f, { t: t + 1, fase: p.anda - 1.2, corre: cor && R.on ? 1 : 0, ar: R.on ? 0 : Math.max(-1, Math.min(1, R.vy / 500)), on: R.on, feliz: p.al > 0, fala: w.fala === outro, late: p.lat > 0 && outro === 'benidict', senta: R.on && w.para > 90, rosna: p.rosna, voa: outro === 'benidict' && !R.on && R.vy < -40 && p.who === 'simon' && p.pl, pisca: (t + 1.3) % 3.4 < .12, plana: outro === 'simon' && !R.on && R.vy > 0 });
+    bicha(outro, R.x + w.off, R.y, R.f, { t: t + 1, fase: p.anda - 1.2, corre: cor && R.on ? 1 : 0, ar: R.on ? 0 : Math.max(-1, Math.min(1, R.vy / 500)), on: R.on, feliz: p.al > 0, fala: w.fala === outro, late: p.lat > 0 && outro === 'benidict', senta: R.on && w.para > 90, rosna: p.rosna, voa: outro === 'benidict' && !R.on && R.vy < -40 && p.who === 'simon' && p.pl, pisca: (t + 1.3) % 3.4 < .12, plana: outro === 'simon' && !R.on && R.vy > 0 });
     if (!(p.inv > 0 && sen(t * 40) > .2)) bicha(p.who, p.x, p.y, p.f, { t, fase: p.anda, corre: p.on ? Math.min(1, Math.abs(p.vx) / 200) : 0, ar: p.on ? 0 : Math.max(-1, Math.min(1, p.vy / 500)), plana: p.pl, dash: p.dash > 0, voa: p.voa, rola: p.rola > 0 ? (.5 - p.rola) / .5 * TAU : 0, senta: p.on && (p.senta > 0 || w.para > 260), rosna: p.rosna, on: p.on, late: p.lat > 0 || (p.dash > 0 && p.who === 'benidict'), feliz: p.al > 0, fala: w.fala === p.who, pisca: t % 3.1 < .12 });
     if (p.rosna && p.lat <= 0) { c.font = '900 17px Grandstander, sans-serif'; c.lineWidth = 4; c.strokeStyle = '#10204a'; c.fillStyle = '#ffcb2e'; const X = p.x + p.f * 26 + sen(t * 50) * 1.5, Y = p.y - 66; c.textAlign = 'center'; c.strokeText('grrr', X, Y); c.fillText('grrr', X, Y); c.textAlign = 'left'; }
     if (p.who === 'benidict' && !p.on && p.voo < 1.1) { c.beginPath(); c.arc(p.x, p.y - 86, 10, 0, TAU); cheio(c, '#10204a99'); c.beginPath(); c.moveTo(p.x, p.y - 86); c.arc(p.x, p.y - 86, 8, -1.571, -1.571 + TAU * Math.max(0, p.voo) / 1.1); c.closePath(); cheio(c, p.voo > .35 ? '#8fdcf2' : '#ff6f59'); }

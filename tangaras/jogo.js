@@ -5,7 +5,7 @@ let sv = { max: 0, penas: {}, ossos: {}, tempo: {}, facil: false, mudo: false, v
 try { sv = Object.assign(sv, JSON.parse(localStorage.getItem(CH) || '{}')); } catch (e) {}
 const salva = () => { try { localStorage.setItem(CH, JSON.stringify(sv)); } catch (e) {} };
 const toque = matchMedia('(hover:none),(pointer:coarse)').matches, calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
-let V = { w: 960, h: 540, k: 1 }, esc = 1, cam = { x: 0, y: 0 }, w = null, modo = 'capa', sel = Math.min(sv.max, FASES.length - 1), tt = 0, fx = [], faixa = 0, cenaI = 0, cena = null, falou = {}, fila = [], falaT = 0;
+let V = { w: 960, h: 540, k: 1 }, esc = 1, cam = { x: 0, y: 0 }, w = null, modo = 'capa', sel = Math.min(sv.max, FASES.length - 1), tt = 0, fx = [], faixa = 0, cenaI = 0, cena = null, falou = {}, fila = [], falaT = 0, dicaT = 0, dito = { k: '', u: '', t: 0 };
 
 function mede() {
   const W = innerWidth || 800, H = innerHeight || 600, a = W / H, d = Math.min(2, devicePixelRatio || 1);
@@ -29,7 +29,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { const q = MAPA[e.key.toLowerCase()]; if (q) K[q] = 0; });
 const solta = () => { for (const q in K) K[q] = 0; for (const q in novo) novo[q] = 0; for (const b of document.querySelectorAll('.pad button')) b.classList.remove('on'); };
 addEventListener('blur', solta); document.addEventListener('visibilitychange', () => { if (document.hidden) { solta(); Som.dorme(); if (modo === 'jogo') pausa(); } else if (modo !== 'capa') Som.liga(); });
-addEventListener('pointerdown', () => Som.liga()); addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('pointerdown', () => { Som.liga(); if (!sv.mudo) Voz.acorda(); }); addEventListener('contextmenu', e => e.preventDefault());
 // deslizar o polegar entre os botões também funciona
 const ALVO = { E: 'l', D: 'r', J: 'j', A: 'a', C: 'c', B: 'b' }, dedos = new Map();
 const poe = (id, bt) => { const a = dedos.get(id); if (a === bt) return; if (a) { a.classList.remove('on'); dedos.delete(id); if (![...dedos.values()].includes(a)) K[ALVO[a.id]] = 0; } if (bt) { dedos.set(id, bt); bt.classList.add('on'); aperta(ALVO[bt.id], 1); } };
@@ -42,14 +42,14 @@ for (const pad of document.querySelectorAll('.pad')) {
 
 /* ---- telas ---- */
 const TELAS = ['abre', 'capa', 'mapa', 'janta', 'cena', 'como', 'pausa', 'fim'];
-function mostra(m) { modo = m; for (const t of TELAS) $(t).hidden = t !== m; const j = m === 'jogo'; $('topo').hidden = !(j || m === 'pausa'); for (const p of ['pe', 'pd']) $(p).hidden = !j; solta(); }
+function mostra(m) { modo = m; Voz.cala(); if (dito) dito.k = ''; for (const t of TELAS) $(t).hidden = t !== m; const j = m === 'jogo'; $('topo').hidden = !(j || m === 'pausa'); for (const p of ['pe', 'pd']) $(p).hidden = !j; solta(); }
 function pintaCapa() {
   $('jogar').textContent = sv.viu ? 'Continuar a aventura' : 'Jogar';
   $('nivel').textContent = sv.facil ? 'Modo tranquilo' : 'Modo aventura'; $('onda').style.display = sv.mudo ? 'none' : ''; Som.muda(sv.mudo);
 }
 /* mapa: a trilha liga as fases e os dois caminham até a escolhida */
 let mp = { s: sel, corre: 0, dir: 1, R: { x: 0, y: 0, w: 1, h: 1 } };
-function medeMapa() { const k = V.h / innerHeight, a = $('mapa').firstElementChild.getBoundingClientRect().bottom * k, b = $('mapa').lastElementChild.getBoundingClientRect().top * k, m = 22; mp.R = { x: m, y: a + 8, w: V.w - 2 * m, h: Math.max(120, b - a - 26) }; FASES.forEach((_, i) => { const [x, y] = pontoMapa(mp.R, i), q = $('pontos').children[i]; if (q) { q.style.left = x / k + 'px'; q.style.top = y / k + 'px'; } }); }
+function medeMapa() { const k = V.h / innerHeight, a = $('mapa').firstElementChild.getBoundingClientRect().bottom * k, b = $('mapa').lastElementChild.getBoundingClientRect().top * k, m = 22, e = V.h > V.w ? 34 : 8; mp.R = { x: m, y: a + e, w: V.w - 2 * m, h: Math.max(120, b - a - e - 18) }; FASES.forEach((_, i) => { const [x, y] = pontoMapa(mp.R, i), q = $('pontos').children[i]; if (q) { q.style.left = x / k + 'px'; q.style.top = y / k + 'px'; } }); }
 function pintaMapa() {
   $('pontos').replaceChildren(...FASES.map((F, i) => { const b = document.createElement('button'); b.textContent = i + 1; b.disabled = i > sv.max; b.setAttribute('aria-pressed', i === sel); b.setAttribute('aria-label', 'Fase ' + (i + 1) + ', ' + F.nome); b.onclick = () => { sel = i; [...$('pontos').children].forEach((q, k) => q.setAttribute('aria-pressed', k === i)); info(); }; return b; }));
   const info = () => { const F = FASES[sel], n = (sv.penas[sel] || []).filter(Boolean).length; $('mNome').textContent = sel + 1 + '. ' + F.nome; $('mTxt').textContent = CONVITE[sel] + (F.chefe ? '' : ' Penas azuis: ' + n + ' de 3.'); }; info(); medeMapa();
@@ -57,11 +57,11 @@ function pintaMapa() {
 const CONVITE = ['Barris rolando morro abaixo! Quem deixou isso solto?', 'Sabão, espuma e um tosador muito suspeito.', 'Ipês floridos, folhas que caem e vespas mal-humoradas.', 'Pegue carona com a capivara e não demore no jacaré.', 'Para cima, sempre para cima. De preferência, sem se molhar.', 'Escuro, vaga-lumes e um grandalhão chamado Nico.', 'Do outro lado do mar, em seu castelo, o Don espera vocês. E ele não gosta de esperar.'];
 function abreMapa(de) { w = null; mp.s = de === undefined ? sel : de; mostra('mapa'); pintaMapa(); Som.toca('capa'); $('ir').focus({ preventScroll: true }); }
 /* jantar na casa da Tia Paula: cada mordida esvazia as tigelas */
-let jt = null; const MORDIDAS = 8;
-function abreJanta(pets, fim) { jt = { n: MORDIDAS, pets, fim, b: 0, f: 0 }; w = null; mostra('janta'); Som.toca('bosque'); $('jTxt').textContent = pets.length ? ['Tia Paula: ', 'Que bom que chegaram! Já coloquei na tigela ' + (pets.length === 1 ? 'o petisco' : 'os ' + pets.length + ' petiscos') + ' que vocês trouxeram. Podem comer!'].join('') : 'Tia Paula: Chegaram com fome, meus amores? A ração está fresquinha. Podem comer!'; $('nhac').textContent = 'Nhac!'; $('nhac').focus({ preventScroll: true }); }
-$('nhac').onclick = () => { if (!jt) return; if (jt.n > 0) { jt.n--; jt.b = .28; Som.ef('nhac'); if (!jt.n) { Som.ef('vida'); $('jTxt').textContent = 'Tia Paula: Limparam tudo! Agora, barriga cheia e pé na estrada.'; $('nhac').textContent = 'Obrigado, Tia Paula!'; } } else { const f = jt.fim; jt = null; f(); } };
+let jt = null; const MORDIDAS = 8, TCHAU = ['Limparam tudo! Agora, barriga cheia e pé na estrada.', 'Que cheirinho bom de banho! Venham cá ganhar um abraço.', 'Tem uma flor de ipê no seu lacinho, Benidict. Ficou lindo!', 'Capivara? Jacaré? Vocês vão me contar tudo na volta!', 'Estão encharcados! Vou buscar a toalha mais fofinha.', 'Cuidem um do outro. Eu espero vocês com a luz acesa.', 'Meus heróis! Hoje tem carinho dobrado.'], falaPaula = () => Voz.fala('Tia Paula', $('jTxt').textContent.replace('Tia Paula: ', ''));
+function abreJanta(pets, fim) { jt = { n: MORDIDAS, pets, fim, b: 0, f: 0 }; w = null; mostra('janta'); Som.toca('bosque'); $('jTxt').textContent = pets.length ? ['Tia Paula: ', 'Que bom que chegaram! Já coloquei na tigela ' + (pets.length === 1 ? 'o petisco' : 'os ' + pets.length + ' petiscos') + ' que vocês trouxeram. Podem comer!'].join('') : 'Tia Paula: Chegaram com fome, meus amores? A ração está fresquinha. Podem comer!'; falaPaula(); $('nhac').textContent = 'Nhac!'; $('nhac').focus({ preventScroll: true }); }
+$('nhac').onclick = () => { if (!jt) return; if (jt.n > 0) { jt.n--; jt.b = .28; Som.ef('nhac'); if (!jt.n) { Som.ef('vida'); $('jTxt').textContent = 'Tia Paula: ' + TCHAU[nAtual % TCHAU.length]; falaPaula(); $('nhac').textContent = 'Obrigado, Tia Paula!'; } } else { const f = jt.fim; jt = null; f(); } };
 function capa() { w = null; mostra('capa'); pintaCapa(); Som.toca('capa'); }
-function comeca(n, ponto) { sel = n; cena = jt = null; w = criaMundo(n, sv.facil, ponto); if (NOMES[sv.quem]) w.p.who = sv.quem; w.antes = (sv.penas[n] || []).slice(); fx = []; faixa = 3.2; falou = {}; fila = []; falaT = 0; if (ponto >= 0) w.fixo.L.falas.forEach((f, i) => { if (f.y === null ? w.p.x > f.x : w.p.y < f.y) falou[i] = 1; }); mostra('jogo'); camera(1); Som.toca(FASES[n].tema); botao(); }
+function comeca(n, ponto) { sel = n; cena = jt = null; w = criaMundo(n, sv.facil, ponto); if (NOMES[sv.quem]) w.p.who = sv.quem; w.antes = (sv.penas[n] || []).slice(); fx = []; faixa = 3.2; dicaT = 0; falou = {}; fila = []; falaT = 0; if (ponto >= 0) w.fixo.L.falas.forEach((f, i) => { if (f.y === null ? w.p.x > f.x : w.p.y < f.y) falou[i] = 1; }); mostra('jogo'); camera(1); Som.toca(FASES[n].tema); botao(); }
 function pausa() { if (modo === 'jogo') { mostra('pausa'); $('volta').focus(); } }
 function retoma() { mostra('jogo'); }
 let deOnde = 'capa'; function ajuda() { deOnde = modo; mostra('como'); $('fecha').focus(); } function fechaAjuda() { mostra(deOnde); }
@@ -76,11 +76,11 @@ function ganhou() {
   abreJanta(pets, chefe ? () => abreCena('final', capa) : () => { mostra('fim'); $('prox').focus(); });
 }
 const CENAS = {
-  inicio: [['ladeira', '', 'Todo amanhecer, na Terra dos Tangarás, um povo de cachorros azuis dança em fila para acordar a mata.', 'danca'], ['castelo', '', 'Mas, em um castelo na Itália, vive um chefão: o Gato Mau-Miau, um angorá grandão que fala baixo e manda alto. Por ordem dele, as seis penas douradas da dança desapareceram.', 'gato'], ['castelo', 'Mau-Miau', 'Nico, largue essa pizza. Croissant, saia desse museu. Ninguém dança sem beijar a minha pata. Cuidem disso.', 'bando'], ['ladeira', 'Benidict', 'Um gato fez isso? Cadê ele? Eu resolvo agora!', 'duo', 'b'], ['ladeira', 'Simon', 'Você puxou a mim na coragem, filho. Falta puxar no juízo. Pegue o seu osso, porque eu tenho um plano.', 'duo', 's']],
+  inicio: [['ladeira', '', 'Todo amanhecer, na Terra dos Tangarás, um povo de passarinhos azuis dança em fila para acordar a mata.', 'danca'], ['castelo', '', 'Mas, em um castelo na Itália, vive um chefão: o Gato Mau-Miau, um angorá grandão que fala baixo e manda alto. Por ordem dele, as seis penas douradas da dança desapareceram.', 'gato'], ['castelo', 'Mau-Miau', 'Nico, largue essa pizza. Croissant, saia desse museu. Ninguém dança sem beijar a minha pata. Cuidem disso.', 'bando'], ['ladeira', 'Benidict', 'Um gato fez isso? Cadê ele? Eu resolvo agora!', 'duo', 'b'], ['ladeira', 'Simon', 'Você puxou a mim na coragem, filho. Falta puxar no juízo. Pegue o seu osso, porque eu tenho um plano.', 'duo', 's']],
   quem: [
     ['ladeira', 'Simon', 'O pai. É mais velho, marrento e estrategista: pensa antes de agir. Plana com as orelhas e, com o latido de mestre, faz os bichos dormirem.', 'um', 'simon'],
     ['ladeira', 'Benidict', 'O filho, Beni para os amigos. É brigão e encrenqueiro, mas tem um coração enorme. Voa por alguns instantes girando a cauda e, com a cabeçada, quebra caixas e devolve barris.', 'um', 'benidict'],
-    ['bosque', 'Os Tangarás', 'O povo de cachorros azuis que vive na mata. Acordam a floresta com sua dança e dão conselhos pelo caminho. Pare perto deles para ouvi-los.', 'danca'],
+    ['bosque', 'Os Tangarás', 'O povo de passarinhos azuis de topete vermelho que vive na mata. Acordam a floresta com sua dança e dão conselhos pelo caminho. Pare perto deles para ouvi-los.', 'danca'],
     ['pantanal', 'Benício', 'O melhor amigo dos dois. Chega voando em sua pipa quando a situação aperta: traz uma vida, um escudo e faz os bichos dormirem.', 'um', 'benicio'],
     ['ladeira', 'Tia Paula', 'A dona de Simon e Benidict, e quem mais ama essa dupla. Ao fim de cada fase, espera os dois em casa com carinho e a tigela cheia.', 'um', 'paula'],
     ['castelo', 'Don Mau-Miau', 'O chefão. É um gato angorá enorme, de fala mansa, chapéu e rosa na lapela. Mandou roubar as penas douradas e espera vocês em seu castelo, na Itália.', 'um', 'maumiau'],
@@ -91,12 +91,13 @@ const CENAS = {
 };
 let depois = null;
 function abreCena(n, fim) { cena = CENAS[n]; cenaI = 0; depois = fim; w = null; mostra('cena'); pintaCena(); Som.toca(n === 'final' ? 'festa' : 'capa'); }
-function pintaCena() { const q = cena[cenaI]; $('texto').replaceChildren(); if (q[1]) { const b = document.createElement('b'); b.textContent = q[1] + ': '; $('texto').append(b); } $('texto').append(q[2]); $('antes').disabled = !cenaI; $('conta').textContent = cenaI + 1 + ' de ' + cena.length; $('segue').textContent = cenaI === cena.length - 1 ? (depois === capa && cena === CENAS.final ? 'Fim' : (depois === capa ? 'Pronto' : 'Vamos!')) : 'Continuar'; $('segue').focus({ preventScroll: true }); }
+function pintaCena() { const q = cena[cenaI]; $('texto').replaceChildren(); if (q[1]) { const b = document.createElement('b'); b.textContent = q[1] + ': '; $('texto').append(b); } $('texto').append(q[2]); $('antes').disabled = !cenaI; Voz.fala(q[1] === 'Os Tangarás' ? '' : cena === CENAS.quem ? '' : q[1], cena === CENAS.quem ? q[1] + '. ' + q[2] : q[2]); $('conta').textContent = cenaI + 1 + ' de ' + cena.length; $('segue').textContent = cenaI === cena.length - 1 ? (depois === capa && cena === CENAS.final ? 'Fim' : (depois === capa ? 'Pronto' : 'Vamos!')) : 'Continuar'; $('segue').focus({ preventScroll: true }); }
 function segueCena() { if (++cenaI >= cena.length) acabaCena(); else pintaCena(); } function acabaCena() { const f = depois; cena = null; sv.viu = true; salva(); f(); }
 $('jogar').onclick = () => { if (sel === 0 && !sv.viu) abreCena('inicio', () => abreCena('quem', () => abreMapa(0))); else abreMapa(); };
 $('hist').onclick = () => abreCena('inicio', capa); $('quem').onclick = () => abreCena('quem', capa); $('antes').onclick = e => { e.stopPropagation(); if (cenaI) { cenaI--; pintaCena(); } }; $('segue').onclick = e => { e.stopPropagation(); segueCena(); }; $('pula').onclick = e => { e.stopPropagation(); acabaCena(); }; $('cena').onclick = segueCena;
 $('nivel').onclick = () => { sv.facil = !sv.facil; salva(); pintaCapa(); }; $('ajuda').onclick = $('ajuda2').onclick = ajuda; $('fecha').onclick = fechaAjuda;
-$('volta').onclick = retoma; $('reco').onclick = () => comeca(w.fixo.n); $('sai').onclick = $('sai2').onclick = () => abreMapa(); $('prox').onclick = () => { sel = nAtual + 1; abreMapa(nAtual); }; $('ir').onclick = () => comeca(sel); $('mVolta').onclick = capa; $('bp').onclick = pausa;
+$('volta').onclick = retoma; $('reco').onclick = () => comeca(w.fixo.n); const pintaVoz = () => { $('vozes').textContent = sv.semVoz ? 'Vozes: desligadas' : 'Vozes: ligadas'; Voz.liga(!sv.semVoz); }; pintaVoz(); $('vozes').onclick = () => { sv.semVoz = !sv.semVoz; salva(); pintaVoz(); };
+$('sai').onclick = $('sai2').onclick = () => abreMapa(); $('prox').onclick = () => { sel = nAtual + 1; abreMapa(nAtual); }; $('ir').onclick = () => comeca(sel); $('mVolta').onclick = capa; $('bp').onclick = pausa;
 $('som').onclick = () => { sv.mudo = !sv.mudo; salva(); Som.muda(sv.mudo); $('onda').style.display = sv.mudo ? 'none' : ''; $('som').blur(); };
 function botao() { $('A').textContent = w.p.who === 'simon' ? 'Latido' : 'Cabeçada'; }
 
@@ -109,9 +110,28 @@ function camera(ja) {
 const solta1 = (k, n, x, y, cor, f) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = f * (.4 + Math.random()); fx.push({ k, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - f * .5, v: .4 + Math.random() * .5, a, r: 4 + Math.random() * 7, cor: Array.isArray(cor) ? cor[i % cor.length] : cor }); } if (fx.length > 160) fx.splice(0, fx.length - 160); };
 const PLANOS = ['Primeiro eu venço, depois eu luto. Não, espera...', 'Segundo os meus cálculos, dois mais dois é peixe!', 'Agora vocês estão cercados por mim, de um lado só!', 'O truque é que nem eu sei qual é o truque!']; let iPlano = 0;
 const AJUDA = ['Cheguei! Tomem uma vida e um escudo. Agora, vamos juntos!', 'Aguentem firme! Com este escudo, ninguém encosta em vocês.', 'Eu vi tudo lá de cima! Respirem fundo e tentem de novo.', 'Simon, Beni, estou aqui! Os bichos vão tirar uma soneca.'];
-const diz = ls => { fila = ls.slice(); falaT = 1.6 + fila[0][1].length * .042; };
+const dura = f => (sv.semVoz || sv.mudo ? 1.6 + f[1].length * .042 : 1.3 + f[1].length * .07); // com voz, dá tempo de ouvir até o fim
+const diz = ls => { fila = ls.slice(); falaT = dura(fila[0]); };
+/* conversa de caminho: sorteada, sem repetir, e só quando ninguém está falando */
+const PAPO = {
+  pena: [[['b', 'Uma pena azul! Fui eu que vi primeiro!'], ['s', 'Viu, sim. Muito bem, filho.']], [['s', 'Pena azul. Bem onde eu calculei.'], ['b', 'Calculou nada, pai!']], [['b', 'Essa fica linda no meu lacinho!']]],
+  racao: [[['b', 'Ração! Barriga cheia, cauda ligeira!']], [['s', 'Agora, sim. Um herói precisa se alimentar.']]],
+  pet: [[['b', 'Esse petisco é meu!'], ['s', 'É nosso. Vai para a tigela da Tia Paula.']], [['s', 'Petisco guardado para o jantar.']], [['b', 'Só uma mordidinha, pai?'], ['s', 'No jantar, Benidict.']]],
+  surpresa: [[['b', 'Bati a cabeça e ganhei ossinhos. Que dia bom!']], [['s', 'Usar a cabeça sempre compensa.']]],
+  dor: [[['b', 'Ai! Isso não vai ficar assim!']], [['s', 'Foi só um arranhão. Atenção, filho.']], [['b', 'Você está bem, pai?'], ['s', 'Já passei por coisa pior. Banho, por exemplo.']]],
+  cp: [[['s', 'Bom ponto para recuperar o fôlego.']], [['b', 'Mais um totem! Estamos indo bem, pai!'], ['s', 'Estamos, filho.']]],
+  poof: [[['b', 'Tchau! Volte sempre!']], [['s', 'Com licença. Obrigado.']]],
+  quebra: [[['b', 'Cabeça dura também serve para isso!'], ['s', 'Puxou à família da sua mãe.']], [['b', 'Pronto, pai. Caminho livre!']]],
+  mola: [[['b', 'Uhuuu! De novo, de novo!']]],
+  rola: [[['b', 'Quem chegar por último é um gato!']]],
+  caiu: [[['s', 'Quem cai se levanta e tenta outra vez.'], ['b', 'Agora, com mais força!']], [['b', 'Eu escorreguei de propósito.'], ['s', 'Claro. Vamos de novo.']]],
+  parado: [[['b', 'Pai, vamos logo! Minha cauda está dormindo.']], [['s', 'Descansar também é estratégia.'], ['b', 'Então você é o maior estrategista que existe.']], [['b', 'Pai, sabia que eu gosto muito de você?'], ['s', 'Eu também gosto de você, filho.']]]
+}, iPapo = {}; let papoT = 0;
+function papo(k) { const L = PAPO[k]; if (!L || fila.length || papoT > 0 || w.venceu || w.gato || (w.cap && !['espera', 'fim'].includes(w.cap.st)) || w.ben.t || w.fixo.L.npc.some(n => Math.abs(n.x - w.p.x) < 260)) return; if (iPapo[k] === undefined) iPapo[k] = Math.floor(Math.random() * L.length); diz(L[iPapo[k]++ % L.length]); papoT = 13; }
+const DOR = { nico: ['Ai, a minha cabeça! Quem colocou esta parede aqui?', 'Você bate forte, baixinho. Quer trabalhar na vinícola?'], croissant: ['Mon Dieu! Isso não estava no plano!', 'Pare! Ainda faltam doze páginas de explicação!'], gato: ['Cuidado com o meu pelo! Escovei hoje de manhã.', 'Isso não foi nada educado, filhote.', 'Nico! Croissant! Onde vocês estão quando eu preciso?'] };
 function evento(e) {
   const p = w.p; if (e === 'fim') Som.para(); Som.ef(e); if (e === 'capanga') { diz(w.fixo.L.cap.ls); Som.toca('duelo'); }
+  if (e === 'soco' && w.cap.hp > 0) diz([[w.fixo.L.cap.k === 'nico' ? 'n' : 'c', DOR[w.fixo.L.cap.k][2 - w.cap.hp]]]); if (e === 'miau' && w.gato.hp > 0) diz([['m', DOR.gato[3 - w.gato.hp]]]); papo(e);
   if (e === 'plano') diz([['c', PLANOS[iPlano++ % PLANOS.length]]]);
   if (e === 'capfim') { Som.toca(w.fixo.F.tema); Som.ef('fim'); diz(w.fixo.L.cap.k === 'nico' ? [['n', 'Está bem, está bem... Podem passar. Mas o Don não vai gostar.'], ['b', 'Boa briga, grandão!']] : [['c', 'Perdi de propósito! Era a parte dois do plano!'], ['s', 'Claro que era.']]); }
   const y = p.y - 22, est = ['#ffcb2e', '#fff', '#8fd3ff'];
@@ -122,17 +142,20 @@ function evento(e) {
 function placar() {
   const p = w.p, L = w.fixo.L; c.save(); c.textBaseline = 'alphabetic';
   c.beginPath(); c.arc(44, 46, 32, 0, 7); cheio(c, p.who === 'simon' ? '#27a19a' : '#e5322d', '#10204a', 4); c.save(); c.beginPath(); c.arc(44, 46, 30, 0, 7); c.clip(); c.translate(30, 98); c.scale(1.12, 1.12); cao(c, p.who, { t: w.t }); c.restore();
-  for (let i = 0; i < w.fixo.maxHp; i++) cabecinha(c, p.who, 102 + i * 35, 30, 44, i < p.hp);
+  for (let i = 0; i < w.fixo.maxHp; i++) cabecinha(c, p.who, 104 + i * 42, 30, 42, i < p.hp);
   const txt = (s, x, y, t) => { c.font = `900 ${t}px Grandstander, sans-serif`; c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = '#10204a'; c.strokeText(s, x, y); c.fillStyle = '#fff'; c.fillText(s, x, y); };
   c.textAlign = 'left'; if (w.gato) { const W = Math.min(300, V.w * .4), x = V.w / 2 - W / 2, y = V.w < 800 ? 96 : 26; c.beginPath(); c.roundRect(x, y, W, 20, 10); cheio(c, '#10204a', '#10204a', 5); c.beginPath(); c.roundRect(x, y, Math.max(1, W * w.gato.hp / 4), 20, 10); cheio(c, '#ffcb2e'); c.textAlign = 'center'; txt('Don Mau-Miau', V.w / 2, y - 7 + 48, 19); }
   else if (w.cap && w.cap.st !== 'espera' && w.cap.st !== 'fim') { txt(w.fixo.L.cap.k === 'nico' ? 'Nico' : 'Croissant', 90, 76, 19); for (let i = 0; i < 3; i++) { c.beginPath(); c.roundRect(200 + i * 34, 61, 28, 15, 7); cheio(c, i < w.cap.hp ? '#ffcb2e' : '#10204a66', '#10204a', 3); } }
   else { c.save(); c.translate(100, 67); c.rotate(-.5); osso(c); c.restore(); txt(String(w.ossos), 118, 75, 21); for (let i = 0; i < 3; i++) { c.save(); c.translate(174 + i * 25, 66); c.scale(.62, .62); c.rotate(.25); const tem = w.penas[i] || w.antes[i]; c.globalAlpha = tem ? 1 : .45; pena(c, w.penas[i] ? '#2a8bf2' : tem ? '#8db9e8' : '#10204a', '#fff', '#10204a'); c.restore(); } c.save(); c.translate(262, 66); c.scale(.72, .72); petisco(c, 'biscoito'); c.restore(); txt(w.pet + '/' + w.fixo.pets, 280, 75, 21); }
   if (faixa > 0) { c.globalAlpha = Math.min(1, faixa); c.textAlign = 'center'; const F = w.fixo.F; let tam = 46; c.font = `900 ${tam}px Grandstander`; while (c.measureText(F.nome).width > V.w - 40 && tam > 20) { tam -= 2; c.font = `900 ${tam}px Grandstander`; } txt(F.nome, V.w / 2, V.h * .3, tam); let td = 22; c.font = `900 ${td}px Grandstander`; while (c.measureText(F.dica).width > V.w - 36 && td > 13) { td--; c.font = `900 ${td}px Grandstander`; } txt(F.dica, V.w / 2, V.h * .3 + 34, td); c.globalAlpha = 1; }
   // conversa: falas dos dois ou de quem está por perto
-  let q = null; if (fila.length) { const [k, s] = fila[0], me = k === 's' ? 'simon' : 'benidict', at = p.who === me, r = w.rastro[15], g = w.gato || w.cap;
+  let q = null; if (fila.length) { const [k, s] = fila[0], me = k === 's' ? 'simon' : 'benidict', at = p.who === me, r = { x: w.rastro[15].x + w.off, y: w.rastro[15].y }, g = w.gato || w.cap;
     if ('mcn'.includes(k)) q = [{ m: 'Don Mau-Miau', c: 'Monsieur Croissant', n: 'Nico' }[k], s, g.x, w.gato ? g.y + 190 : g.y - 128]; else q = [NOMES[me], s, at ? p.x : r.x, (at ? p.y : r.y) - 84]; }
   else for (const n of L.npc) if (Math.abs(n.x - p.x) < 150 && Math.abs(n.y - p.y) < 130) q = [n.nome, n.fala, n.x, n.y - 92];
   const bn = w.ben; if (bn.t > .5 && bn.t < 4.4) q = ['Benício', AJUDA[(bn.vezes - 1 + w.fixo.n) % AJUDA.length], bn.x + bn.f * 205, bn.y - 66];
+  if (p.emp > .35) dicaT = 2.6; const si = p.who === 'simon', mostraD = dicaT > 0 && !w.venceu; $('C').classList.toggle('chama', mostraD && si); $('A').classList.toggle('chama', mostraD && !si);
+  if (mostraD) { const r = w.rastro[15]; q = si ? ['Benidict', toque ? 'Deixe comigo, pai! Toque em Troca, e eu derrubo essas caixas.' : 'Deixe comigo, pai! Aperte C para trocar, e eu derrubo essas caixas.', r.x + w.off, r.y - 84] : ['Simon', toque ? 'Agora toque em Cabeçada, filho!' : 'Agora aperte X para dar a cabeçada, filho!', r.x + w.off, r.y - 84]; }
+  const kf = q && !w.venceu ? q[0] + q[1] : ''; if (kf && kf !== dito.k && !(kf === dito.u && w.t - dito.t < 9 && w.t >= dito.t)) { Voz.fala(q[0], q[1]); dito.u = kf; dito.t = w.t; } dito.k = kf;
   if (q && !w.venceu) balao(c, q[0], q[1], q[2] - cam.x, q[3] - cam.y, V); c.restore();
 }
 
@@ -223,8 +246,8 @@ function quadro(ts) {
   requestAnimationFrame(quadro); const d = Math.min(.1, (ts - ult) / 1000 || 0); ult = ts; tt += d;
   if (modo === 'jogo') { acum += d; let n = 0; while (acum >= DT && n++ < 6) { acum -= DT;
     passo(w, { l: K.l, r: K.r, segura: K.j, baixo: K.b, rola: novo.b, pulo: novo.j, acao: novo.a, troca: novo.c }); novo.j = novo.a = novo.c = novo.b = 0; w.ev.slice().forEach(evento); camera();
-    if (faixa > 0) faixa -= DT; if (falaT > 0 && (falaT -= DT) <= 0) { fila.shift(); if (fila.length) falaT = 1.6 + fila[0][1].length * .042; }
-    w.fixo.L.falas.forEach((f, i) => { if (!falou[i] && w.t > .8 && !fila.length && (f.y === null ? w.p.x > f.x && (f.x < 0 || w.p.x < f.x + 700) : w.p.y < f.y)) { falou[i] = 1; fila = f.ls.slice(); falaT = 1.6 + fila[0][1].length * .042; } });
+    if (faixa > 0) faixa -= DT; if (dicaT > 0) dicaT = w.ev.includes('quebra') ? 0 : dicaT - DT; if (falaT > 0 && (falaT -= DT) <= 0) { fila.shift(); if (fila.length) falaT = dura(fila[0]); } if (papoT > 0) papoT -= DT; if (w.para === 420) papo('parado');
+    w.fixo.L.falas.forEach((f, i) => { if (!falou[i] && w.t > .8 && !fila.length && (f.y === null ? w.p.x > f.x && (f.x < 0 || w.p.x < f.x + 700) : w.p.y < f.y)) { falou[i] = 1; diz(f.ls); papoT = Math.max(papoT, 8); } });
     for (const q of fx) { q.v -= DT; q.x += q.vx * DT; q.y += q.vy * DT; if (q.k !== 'nu') q.vy += 700 * DT; q.a += DT * 5; } fx = fx.filter(q => q.v > 0);
     if (w.venceu > 2.4) { ganhou(); break; } } if (n >= 6) acum = 0; }
   c.setTransform(esc, 0, 0, esc, 0, 0); c.lineJoin = 'round';
