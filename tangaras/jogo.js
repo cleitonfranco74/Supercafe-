@@ -79,7 +79,7 @@ const CENAS = {
   inicio: [['ladeira', '', 'Todo amanhecer, na Terra dos Tangarás, um povo de cachorros azuis dança em fila para acordar a mata.', 'danca'], ['castelo', '', 'Mas, em um castelo na Itália, vive um chefão: o Gato Mau-Miau, um angorá grandão que fala baixo e manda alto. Por ordem dele, as seis penas douradas da dança desapareceram.', 'gato'], ['castelo', 'Mau-Miau', 'Nico, largue essa pizza. Croissant, saia desse museu. Ninguém dança sem beijar a minha pata. Cuidem disso.', 'bando'], ['ladeira', 'Benidict', 'Um gato fez isso? Cadê ele? Eu resolvo agora!', 'duo', 'b'], ['ladeira', 'Simon', 'Você puxou a mim na coragem, filho. Falta puxar no juízo. Pegue o seu osso, porque eu tenho um plano.', 'duo', 's']],
   quem: [
     ['ladeira', 'Simon', 'O pai. É mais velho, marrento e estrategista: pensa antes de agir. Plana com as orelhas e, com o latido de mestre, faz os bichos dormirem.', 'um', 'simon'],
-    ['ladeira', 'Benidict', 'O filho. É brigão e encrenqueiro, mas tem um coração enorme. Voa por alguns instantes girando a cauda e, com a cabeçada, quebra caixas e devolve barris.', 'um', 'benidict'],
+    ['ladeira', 'Benidict', 'O filho, Beni para os amigos. É brigão e encrenqueiro, mas tem um coração enorme. Voa por alguns instantes girando a cauda e, com a cabeçada, quebra caixas e devolve barris.', 'um', 'benidict'],
     ['bosque', 'Os Tangarás', 'O povo de cachorros azuis que vive na mata. Acordam a floresta com sua dança e dão conselhos pelo caminho. Pare perto deles para ouvi-los.', 'danca'],
     ['pantanal', 'Benício', 'O melhor amigo dos dois. Chega voando em sua pipa quando a situação aperta: traz uma vida, um escudo e faz os bichos dormirem.', 'um', 'benicio'],
     ['ladeira', 'Tia Paula', 'A dona da melhor cozinha da região. Ao fim de cada fase, serve na tigela os petiscos que vocês juntaram pelo caminho.', 'um', 'paula'],
@@ -108,7 +108,7 @@ function camera(ja) {
 }
 const solta1 = (k, n, x, y, cor, f) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = f * (.4 + Math.random()); fx.push({ k, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - f * .5, v: .4 + Math.random() * .5, a, r: 4 + Math.random() * 7, cor: Array.isArray(cor) ? cor[i % cor.length] : cor }); } if (fx.length > 160) fx.splice(0, fx.length - 160); };
 const PLANOS = ['Primeiro eu venço, depois eu luto. Não, espera...', 'Segundo os meus cálculos, dois mais dois é peixe!', 'Agora vocês estão cercados por mim, de um lado só!', 'O truque é que nem eu sei qual é o truque!']; let iPlano = 0;
-const AJUDA = ['Cheguei! Tomem uma vida e um escudo. Agora, vamos juntos!', 'Aguentem firme! Com este escudo, ninguém encosta em vocês.', 'Eu vi tudo lá de cima! Respirem fundo e tentem de novo.', 'Simon, Benidict, estou aqui! Os bichos vão tirar uma soneca.'];
+const AJUDA = ['Cheguei! Tomem uma vida e um escudo. Agora, vamos juntos!', 'Aguentem firme! Com este escudo, ninguém encosta em vocês.', 'Eu vi tudo lá de cima! Respirem fundo e tentem de novo.', 'Simon, Beni, estou aqui! Os bichos vão tirar uma soneca.'];
 const diz = ls => { fila = ls.slice(); falaT = 1.6 + fila[0][1].length * .042; };
 function evento(e) {
   const p = w.p; if (e === 'fim') Som.para(); Som.ef(e); if (e === 'capanga') { diz(w.fixo.L.cap.ls); Som.toca('duelo'); }
