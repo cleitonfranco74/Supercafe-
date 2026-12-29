@@ -66,19 +66,23 @@ const Som = (() => {
     pulo: q => nota(300, q, .16, 'square', .05, saida, 620), mola: q => nota(220, q, .35, 'triangle', .2, saida, 900), osso: q => { nota(659, q, .08, 'sine', .09, saida); nota(988, q + .06, .16, 'sine', .08, saida); },
     pena: q => [0, 4, 7, 12, 16].forEach((n, i) => nota(hz(76 + n), q + i * .07, .3, 'triangle', .13, saida)), vida: q => [0, 5, 9].forEach((n, i) => nota(hz(72 + n), q + i * .08, .22, 'triangle', .13, saida)), cp: q => [0, 7, 12].forEach((n, i) => nota(hz(67 + n), q + i * .1, .35, 'triangle', .14, saida)),
     dash: q => ruido(q, .2, .28, 1200, saida), quebra: q => { ruido(q, .25, .5, 500, saida); nota(160, q, .15, 'square', .1, saida, 50); }, poof: q => nota(500, q, .14, 'square', .07, saida, 120),
-    dor: q => { nota(520, q, .12, 'sine', .2, saida, 760); nota(700, q + .13, .22, 'sine', .18, saida, 330); }, au: q => { for (const d of [0, .17]) { nota(420, q + d, .12, 'sawtooth', .13, saida, 190); ruido(q + d, .08, .2, 900, saida); } },
+    dor: q => { nota(520, q, .12, 'sine', .2, saida, 760); nota(700, q + .13, .22, 'sine', .18, saida, 330); }, au: () => bicho(['au1', 'auau', 'au2', 'au3', 'auau', 'au4'], .8, .8),
     troca: q => { nota(520, q, .07, 'sine', .14, saida); nota(780, q + .06, .1, 'sine', .14, saida); }, splash: q => ruido(q, .45, .5, 800, saida), caiu: q => [7, 4, 0].forEach((n, i) => nota(hz(60 + n), q + i * .14, .25, 'triangle', .15, saida)), racha: q => ruido(q, .08, .15, 2500, saida),
     surpresa: q => { nota(200, q, .08, 'square', .08, saida, 320); for (let i = 0; i < 3; i++) { nota(988, q + .08 + i * .09, .05, 'square', .04, saida); nota(1319, q + .12 + i * .09, .09, 'square', .04, saida); } },
     pet: q => [0, 5, 9, 12].forEach((n, i) => nota(hz(76 + n), q + i * .05, .12, 'square', .05, saida)), nhac: q => { ruido(q, .06, .4, 1400, saida); ruido(q + .09, .07, .3, 900, saida); nota(180, q, .08, 'square', .06, saida, 90); }, passo: q => nota(520, q, .05, 'square', .03, saida, 700),
     benchega: q => [0, 4, 7, 11, 12].forEach((n, i) => nota(hz(79 + n), q + i * .07, .12, 'triangle', .16, saida)), benajuda: q => [0, 7, 12, 16, 19].forEach((n, i) => nota(hz(72 + n), q + i * .06, .22, 'square', .05, saida)),
     racao: q => { E.nhac(q); [0, 4, 7, 12, 16, 19, 24].forEach((n, i) => nota(hz(67 + n), q + .16 + i * .055, .16, 'square', .055, saida)); },
-    voo: q => { for (let i = 0; i < 6; i++) nota(260 + i * 34, q + i * .05, .05, 'triangle', .13, saida, 380 + i * 34); }, rola: q => { ruido(q, .3, .2, 600, saida); nota(180, q, .3, 'triangle', .1, saida, 360); }, grr: q => { for (let i = 0; i < 9; i++) nota(82 + (i % 2) * 14, q + i * .05, .06, 'sawtooth', .11, saida); },
+    voo: q => { for (let i = 0; i < 6; i++) nota(260 + i * 34, q + i * .05, .05, 'triangle', .13, saida, 380 + i * 34); }, rola: q => { ruido(q, .3, .2, 600, saida); nota(180, q, .3, 'triangle', .1, saida, 360); }, grr: () => bicho(['grr1', 'grr2', 'grr3'], .9, .7),
     soco: q => { ruido(q, .2, .5, 700, saida); nota(240, q, .3, 'square', .1, saida, 60); }, plano: q => [0, 4, 3, 7].forEach((n, i) => nota(hz(72 + n), q + i * .08, .12, 'square', .05, saida)),
-    joga: q => nota(260, q, .2, 'sawtooth', .05, saida, 420), miau: q => { nota(620, q, .22, 'sawtooth', .13, saida, 980); nota(980, q + .22, .5, 'sawtooth', .13, saida, 340); }, bruma: q => ruido(q, .5, .2, 500, saida), fim: q => { const F = [[0, 1], [4, 1], [7, 1], [12, 2], [7, 1], [9, 1], [14, 2], [11, 1], [12, 5]]; let t = q; for (const [n, c] of F) { nota(hz(67 + n), t, c * .13, 'square', .07, saida); nota(hz(67 + n - (n % 12 === 0 ? 5 : 3)), t, c * .13, 'square', .035, saida); t += c * .11; } nota(hz(43), t - .55, .7, 'triangle', .25, saida); }
+    joga: q => nota(260, q, .2, 'sawtooth', .05, saida, 420), miau: () => bicho(['miau1', 'miau2'], .72, .8), bruma: q => ruido(q, .5, .2, 500, saida), fim: q => { const F = [[0, 1], [4, 1], [7, 1], [12, 2], [7, 1], [9, 1], [14, 2], [11, 1], [12, 5]]; let t = q; for (const [n, c] of F) { nota(hz(67 + n), t, c * .13, 'square', .07, saida); nota(hz(67 + n - (n % 12 === 0 ? 5 : 3)), t, c * .13, 'square', .035, saida); t += c * .11; } nota(hz(43), t - .55, .7, 'triangle', .25, saida); }
   };
   let murm = [];
+  // bichos de verdade (bichos.js): cada vez um som diferente, em um tom um pouco diferente, para nunca soar repetido
+  const pele = {}, vezB = {};
+  function bicho(L, tom, vol) { const i = vezB[L[0]] = ((vezB[L[0]] ?? -1) + 1) % L.length, b = pele[L[i]]; if (!b) return; const o = A.createBufferSource(), g = A.createGain(); o.buffer = b; o.playbackRate.value = tom * (.95 + Math.random() * .1); g.gain.value = vol; o.connect(g).connect(mestre); o.start(); }
+  function abreBichos() { for (const k in self.BICHOS || {}) { const t = atob(BICHOS[k]), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); A.decodeAudioData(u.buffer, b => { pele[k] = b; }, () => {}); } }
   return {
-    liga() { if (!A) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; A = new C(); saida = A.createGain(); musica = A.createGain(); musica.gain.value = .3;
+    liga() { if (!A) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; A = new C(); abreBichos(); saida = A.createGain(); musica = A.createGain(); musica.gain.value = .3;
       // filtro que tira o brilho áspero, um pouco de eco de sala e um compressor para nada estourar
       const f = A.createBiquadFilter(), k = A.createDynamicsCompressor(), e = A.createConvolver(), ge = A.createGain(), n = Math.floor(A.sampleRate * 1.3), ir = A.createBuffer(2, n, A.sampleRate); f.type = 'lowpass'; f.frequency.value = 2800; f.Q.value = .3; k.threshold.value = -16; k.ratio.value = 3;
       for (let l = 0; l < 2; l++) { const x = ir.getChannelData(l); let u = 0; for (let i = 0; i < n; i++) { u += ((Math.random() * 2 - 1) - u) * .25; x[i] = u * (1 - i / n) ** 3; } } e.buffer = ir; ge.gain.value = .22; musica.connect(f); saida.connect(f); f.connect(k); f.connect(ge).connect(e).connect(k); mestre = A.createGain(); k.connect(mestre).connect(A.destination); mestre.gain.value = mudo ? 0 : .9; timer = setInterval(agenda, 90); } if (A.state !== 'running') A.resume().catch(() => {}); },
@@ -100,7 +104,7 @@ const Som = (() => {
 /* Vozes gravadas (vozes.js: "quem|fala" -> [segundos, mp3 em base64]). Enquanto não carregam, ou se faltar alguma, um murmúrio musical. */
 const Voz = (() => {
   let on = true, pedida = '', tocando = null, foi = false; const pronta = new Map();
-  const NOTA = { 'Simon': 190, 'Benidict': 390, 'Mau-Miau': 125, 'Don Mau-Miau': 125, 'Croissant': 290, 'Nico': 105, 'Tia Paula': 330, 'Benício': 470, 'Gigi': 430, '': 240 }, acha = k => self.VOX && self.VOX[k];
+  const NOTA = { 'Simon': 190, 'Benny': 390, 'Mau-Miau': 125, 'Don Mau-Miau': 125, 'Croissant': 290, 'Nico': 105, 'Paula': 330, 'Benício': 470, 'Gigi': 430, '': 240 }, acha = k => self.VOX && self.VOX[k];
   const cala = () => { pedida = ''; if (tocando) { try { tocando.stop(); } catch (e) {} tocando = null; } };
   return {
     cala, liga(v) { on = v; if (!v) cala(); },
