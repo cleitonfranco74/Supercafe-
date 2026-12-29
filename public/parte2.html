@@ -107,7 +107,7 @@ function mouth(k,x,y,s=1){if(k=='talk')k=Math.floor(T*8)%2?'o':'half';put(x,y,s,
 function arm(x,y,dx,dy,c='#fff',s=1){const hx=x+dx,hy=y+dy,a=Math.atan2(dy,dx),k=[x+dx*.5-dy*.18,y+dy*.5+Math.abs(dx)*.25],p=[[x,y],k,[hx,hy]];
  pen(p,{w:17*s,j:1});pen(p,{w:8*s,line:c,j:1});put(hx,hy,s,a,()=>pen([[-4,-11],[8,-20],[13,-9],[27,-9],[17,1],[25,11],[10,9],[2,18],[-5,8]],{close:1,fill:c,flat:1,w:4}))}
 const talk=w=>lines.some(l=>l[2]==w&&T>=l[0]&&T<Math.min(l[1]-.4,l[0]+.5+l[3].length*.06));
-const KIND={cafe:'#fffdf8',irmao:'#a9c6ea',rose:'#ffd3e2',oculos:'#ddd2f2',cha:'#9b9aa6',mestre:'#c9e6b4'};
+const KIND={cafe:'#fffdf8',irmao:'#a9c6ea',rose:'#ff9cc4',oculos:'#ddd2f2',cha:'#9b9aa6',mestre:'#c9e6b4'};
 function mug(who,x,y,s,o={}){if(who=='cha'&&!o.novo)o={...o,mouth:o.mouth=='grin'?'flat':o.mouth,eyes:o.eyes=='happy'?'open':o.eyes};const c=KIND[who],d=o.flip?-1:1,e=o.eyes||(who=='cha'?'mad':'open'),sq=o.sq||1;
  let m=o.mouth||'flat';if(talk(who))m=e=='sad'?(Math.floor(T*7)%2?'o':'sad'):'talk';at[who]=[x,y-95*s];
  g.save();g.translate(x,y);if(!o.air){g.globalAlpha*=.16;g.fillStyle=INK;g.beginPath();g.ellipse(8*s,4*s,66*s,9*s,0,0,TAU);g.fill();g.globalAlpha/=.16}
@@ -115,11 +115,11 @@ function mug(who,x,y,s,o={}){if(who=='cha'&&!o.novo)o={...o,mouth:o.mouth=='grin
  const hx=-50*d;oval(hx-12*d,-68,27,33,{fill:c});oval(hx-10*d,-68,13,18,{fill:'#fff',flat:1});
  if(o.back)arm(-46*d,-45,o.back[0]*d,o.back[1],c);
  pen([[-52,-140],[0,-141],[52,-140],[50,-70],[46,0],[0,1],[-46,0],[-50,-70]],{close:1,sharp:1,fill:c});
- box(-54,-146,108,20,{fill:who=='rose'?'#c73b6b':'#8a4b2a'});
- if(who=='rose')for(const i of[-34,-12,10,32])oval(i,-136,5,5,{fill:'#fff',flat:1,w:2.5});
+ box(-54,-146,108,20,{fill:'#8a4b2a'});
+ if(who=='rose'){for(const[w,l]of[[13,INK],[5,'#ff4f93']])pen([[-14,-137],[14,-137]],{w,line:l,j:1});for(const q of[-23,23]){oval(q,-137,17,16,{fill:'#ff4f93',flat:1,w:4.5});oval(q,-137,6.5,6.5,{fill:'#4db4ff',line:'#4db4ff',flat:1,w:2})}}
  if(who=='mestre'){pen([[-34,-46],[0,-54],[34,-46],[26,-18],[0,4],[-26,-18]],{close:1,fill:'#6fae4e'})}
- const lx=o.look||0;eye[e](-17+lx,-88,1);eye[e](19+lx,-88,-1);
- if(who=='rose'){for(const q of[-17,19])tn(3,[q+lx+10,-104],[q+lx+17,-111])}
+ const lx=o.look||0,re=who=='rose'&&e=='happy'&&(T+1)%4<2.8;eye[re?'open':e](-17+lx,-88,1);eye[re?'open':e](19+lx,-88,-1);
+ if(who=='rose'){const h=e=='happy'&&!re;for(const[q,k]of[[-17,-1],[19,1]])if(h){tn(4,[q+lx+k*12,-84],[q+lx+k*20,-86]);tn(4,[q+lx+k*9,-93],[q+lx+k*17,-97])}else if(e!='ouch'){tn(4,[q+lx+k*2,-90],[q+lx+k*12,-93]);tn(4,[q+lx+k*2,-81],[q+lx+k*12,-82])}}
  if(who=='cha'&&!o.novo){tn(6,[8,-112],[30,-72]);pen([[8,-112],[30,-72]],{line:'#d8152c',w:7,j:2})}
  if(who=='oculos'){pen([[-52,-116],[0,-115],[52,-116]],{w:9,line:'#e0b400'});for(const q of[-20,20])oval(q,-116,14,13,{fill:'#fff6b0',line:'#c79a00',w:5});pen([[-48,-34],[46,-6]],{w:10,line:'#7a7590'})}
  mouth(m,2+lx,who=='mestre'?-34:-42);
