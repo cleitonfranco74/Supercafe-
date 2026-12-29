@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://supercafe.46sn8knngd.workers.dev/sitemap.xml
