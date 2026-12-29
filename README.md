@@ -6,8 +6,8 @@ O gibi **Super Café Universe** em movimento, feito a partir das páginas desenh
 - `public/parte2.html`: Parte 2, os dois contra o doutor e a história do templo
 - `public/original/`: páginas originais do gibi, digitalizadas
 - `public/quadros/`: recortes das páginas originais, usados nos quadros da casa no jogo
-- `public/jogo.html`: jogo de plataforma em 8 fases (casa, templo de treinamento, Imperátropolis, coffee shop, navio fantasma, templo no campo, estação espacial e castelo), com 6 chefes, puzzles, 3 dificuldades, vidas e cenas animadas
-- `public/vozes.js`, `public/vozes2.js` e `public/vozes-jogo.js`: as falas gravadas
+- `public/jogo.html`: jogo de plataforma em 8 fases (casa, templo de treinamento, Imperátropolis, coffee shop, navio fantasma, templo no campo, estação espacial e castelo), com 6 chefes, puzzles, 3 dificuldades, vidas e cenas animadas. Também tem os modos The Final Cup, Missão dos Amigos, Super Chá - Memórias (4 fases) e A versão do Dr. Octupu (6 fases)
+- `public/vozes.js`, `public/vozes2.js`, `public/vozes-jogo.js` e `public/vozes-zoa.js`: as falas gravadas
 
 É tudo HTML, CSS e JavaScript puros, sem instalação. Para ver no computador:
 
