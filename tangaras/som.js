@@ -19,6 +19,10 @@ const Som = (() => {
       mel: ['4--5-4', '2---..', '3--5-7', '6---4.', '4--7-9', '9--7-5', 'a-9-7.', '7---..', 'a--9-7', '9--7-4', '8--7-5', '6---4.', 'a--b-a', '9--8-6', '8-6-4.', '7---..'] },
     franca: { tom: 65, dur: .15, bal: .06, n: 6, baixo: 'valsa', bat: 'b.h.h.', onda: 'triangle', ac: [0, 0, 4, 4, 1, 4, 0, 0, 3, 3, 0, 5, 1, 4, 0, 0],
       mel: ['7-8765', '4--7..', '8-9876', '4--8..', '6-5432', '8--6-4', '7-6-5-', '4--...', 'a-ba98', '7--a..', '9-a987', '5--7..', '8-7656', '8-6-4-', '7-9-8-', '7--...'] },
+    sicilia: { tom: 57, dur: .13, bal: .04, n: 6, baixo: 'valsa', bat: 'b.hc.h', onda: 'square', menor: 1, ac: [0, 0, 4, 4, 3, 0, 4, 0, 2, 2, 6, 2, 3, 0, 4, 0],
+      mel: ['7-7898', '7-4-4.', '8-898a', '8-6-4.', 'a-aba9', '9-7-7.', '8-9876', '7--7..', 'b-b9b9', 'b-9-7.', 'a-a8a8', 'a-9-..', 'a-ab98', '9-7-4.', '6-6787', '7--7..'] },
+    fimjogo: { tom: 57, dur: .24, bal: 0, baixo: 'longo', bat: '........', onda: 'triangle', menor: 1, ac: [0, 5, 3, 4],
+      mel: ['7---4---', '5---2---', '3-4-5-3-', '4-------'] },
     viagem: { tom: 62, dur: .13, bal: .12, baixo: 'anda', bat: 'b.hcb.hc', onda: 'square', ac: [0, 0, 5, 5, 3, 4, 0, 4],
       mel: ['4---4.6.', '7---4...', '9---9.8.', '7---5...', 'a---9.7.', '8-6-4-6-', '9-7-b---', '8-6-4...'] },
     pantanal: { tom: 62, dur: .155, bal: 0, baixo: 'bossa', bat: 'b.hcb.hc', onda: 'square', ac: [0, 0, 1, 4, 0, 5, 1, 4, 3, 3, 0, 0, 1, 4, 0, 0],
@@ -67,7 +71,7 @@ const Som = (() => {
     pena: q => [0, 4, 7, 12, 16].forEach((n, i) => nota(hz(76 + n), q + i * .07, .3, 'triangle', .13, saida)), vida: q => [0, 5, 9].forEach((n, i) => nota(hz(72 + n), q + i * .08, .22, 'triangle', .13, saida)), cp: q => [0, 7, 12].forEach((n, i) => nota(hz(67 + n), q + i * .1, .35, 'triangle', .14, saida)),
     dash: q => ruido(q, .2, .28, 1200, saida), quebra: q => { ruido(q, .25, .5, 500, saida); nota(160, q, .15, 'square', .1, saida, 50); }, poof: q => nota(500, q, .14, 'square', .07, saida, 120),
     dor: q => { nota(520, q, .12, 'sine', .2, saida, 760); nota(700, q + .13, .22, 'sine', .18, saida, 330); }, au: () => bicho(['au1', 'auau', 'au2', 'au3', 'auau', 'au4'], .8, .8),
-    troca: q => { nota(520, q, .07, 'sine', .14, saida); nota(780, q + .06, .1, 'sine', .14, saida); }, splash: q => ruido(q, .45, .5, 800, saida), caiu: q => [7, 4, 0].forEach((n, i) => nota(hz(60 + n), q + i * .14, .25, 'triangle', .15, saida)), racha: q => ruido(q, .08, .15, 2500, saida),
+    troca: q => { nota(520, q, .07, 'sine', .14, saida); nota(780, q + .06, .1, 'sine', .14, saida); }, splash: q => ruido(q, .45, .5, 800, saida), fimjogo: q => [12, 11, 7, 8, 5, 4, 2, 0].forEach((n, i) => nota(hz(57 + n), q + i * .17, i > 6 ? .9 : .3, 'triangle', .17, saida)), caiu: q => [7, 4, 0].forEach((n, i) => nota(hz(60 + n), q + i * .14, .25, 'triangle', .15, saida)), racha: q => ruido(q, .08, .15, 2500, saida),
     surpresa: q => { nota(200, q, .08, 'square', .08, saida, 320); for (let i = 0; i < 3; i++) { nota(988, q + .08 + i * .09, .05, 'square', .04, saida); nota(1319, q + .12 + i * .09, .09, 'square', .04, saida); } },
     pet: q => [0, 5, 9, 12].forEach((n, i) => nota(hz(76 + n), q + i * .05, .12, 'square', .05, saida)), nhac: q => { ruido(q, .06, .4, 1400, saida); ruido(q + .09, .07, .3, 900, saida); nota(180, q, .08, 'square', .06, saida, 90); }, passo: q => nota(520, q, .05, 'square', .03, saida, 700),
     benchega: q => [0, 4, 7, 11, 12].forEach((n, i) => nota(hz(79 + n), q + i * .07, .12, 'triangle', .16, saida)), benajuda: q => [0, 7, 12, 16, 19].forEach((n, i) => nota(hz(72 + n), q + i * .06, .22, 'square', .05, saida)),
@@ -104,7 +108,7 @@ const Som = (() => {
 /* Vozes gravadas (vozes.js: "quem|fala" -> [segundos, mp3 em base64]). Enquanto não carregam, ou se faltar alguma, um murmúrio musical. */
 const Voz = (() => {
   let on = true, pedida = '', tocando = null, foi = false; const pronta = new Map();
-  const NOTA = { 'Simon': 190, 'Benny': 390, 'Mau-Miau': 125, 'Don Mau-Miau': 125, 'Croissant': 290, 'Nico': 105, 'Paula': 330, 'Benício': 470, 'Gigi': 430, '': 240 }, acha = k => self.VOX && self.VOX[k];
+  const NOTA = { 'Simon': 190, 'Benny': 390, 'Mau-Miau': 125, 'Don Mau-Miau': 125, 'Croissant': 290, 'Nico': 105, 'Cannolo': 170, 'Ravióli': 260, 'Rigatoni': 220, 'Paula': 330, 'Benício': 470, 'Gigi': 430, '': 240 }, acha = k => self.VOX && self.VOX[k];
   const cala = () => { pedida = ''; if (tocando) { try { tocando.stop(); } catch (e) {} tocando = null; } };
   return {
     cala, liga(v) { on = v; if (!v) cala(); },
